@@ -1,0 +1,31 @@
+Rath
+Mukti Rath is described as free funeral transport. Submit a request with the location and a callback number for human review. Availability is unconfirmed.
+मुक्ति रथ को निःशुल्क शव वाहन बताया गया है। समीक्षा के लिए स्थान और संपर्क नंबर दर्ज करें। उपलब्धता की पुष्टि नहीं हुई है।
+
+Freezer
+Freezer support is for preservation of the deceased. Request a freezer with a location and callback number. A coordinator must check availability.
+दिवंगत के शरीर के संरक्षण हेतु फ्रीजर सहायता का अनुरोध स्थान और संपर्क नंबर के साथ करें। समन्वयक उपलब्धता की जाँच करेंगे।
+
+Rites
+Last rites assistance for unclaimed deceased persons requires human review and coordination with relevant authorities. This demo cannot authorize any action.
+लावारिस शव के अंतिम संस्कार में सहायता हेतु मानव समीक्षा और संबंधित अधिकारियों से समन्वय आवश्यक है। यह डेमो अनुमति नहीं दे सकता।
+
+Blood
+Submit a blood assistance request for human review. Donation and medical eligibility decisions belong to qualified professionals and blood banks.
+रक्त सहायता हेतु अनुरोध दर्ज करें। दान और चिकित्सा पात्रता के निर्णय योग्य चिकित्सक और ब्लड बैंक करते हैं।
+
+Plantation
+Tree planting is a reported community initiative. You can register as a volunteer in the demo. No planting schedule has been confirmed.
+वृक्षारोपण एक बताई गई सामुदायिक पहल है। डेमो में स्वयंसेवक पंजीकरण कर सकते हैं। कार्यक्रम की तारीख की पुष्टि नहीं हुई है।
+
+Branches
+Lalitpur, Mahroni and Talbehat are proposed coordination areas in this demo. Official branch contacts are unverified.
+ललितपुर, महरौनी और तालबेहट इस डेमो के प्रस्तावित समन्वय क्षेत्र हैं। आधिकारिक संपर्क सत्यापित नहीं हैं।
+
+Volunteer
+Use volunteer registration to express interest in community service. Registration alone does not assign a volunteer to a request.
+सामुदायिक सेवा के लिए स्वयंसेवक पंजीकरण करें। केवल पंजीकरण से कोई कार्य आवंटित नहीं होता।
+
+Tracking
+Save the private tracking code after submission. Enter it on the tracking page to check your request status.
+अनुरोध दर्ज करने के बाद निजी ट्रैकिंग कोड सुरक्षित रखें। स्थिति जानने के लिए ट्रैकिंग पृष्ठ पर कोड दर्ज करें।

@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS branches(name TEXT PRIMARY KEY COLLATE NOCASE);
+CREATE TABLE IF NOT EXISTS resources(id INTEGER PRIMARY KEY,name TEXT,kind TEXT,location TEXT REFERENCES branches,state TEXT DEFAULT 'available', UNIQUE(name,location,kind));
+CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY,password TEXT,role TEXT,location TEXT REFERENCES branches,resource_id INTEGER UNIQUE REFERENCES resources);
+CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,username TEXT REFERENCES users,expires REAL);
+CREATE TABLE IF NOT EXISTS requests(id INTEGER PRIMARY KEY,token TEXT UNIQUE,text TEXT,phone TEXT,service TEXT,location TEXT REFERENCES branches,blood_group TEXT,status TEXT DEFAULT 'submitted',created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY,request_id INTEGER REFERENCES requests,status TEXT,note TEXT,actor TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS assignments(request_id INTEGER REFERENCES requests,resource_id INTEGER REFERENCES resources,released INTEGER DEFAULT 0,PRIMARY KEY(request_id,resource_id));
+CREATE UNIQUE INDEX IF NOT EXISTS occupied ON assignments(resource_id) WHERE released=0;
+CREATE TABLE IF NOT EXISTS registrations(id INTEGER PRIMARY KEY,kind TEXT,name TEXT,phone TEXT,location TEXT REFERENCES branches,blood_group TEXT,verified INTEGER DEFAULT 0,created TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(kind,phone));
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor TEXT,action TEXT,subject TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);

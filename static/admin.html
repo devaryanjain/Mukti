@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Operations · Mukti</title>
+  <link rel="stylesheet" href="/static/admin.css">
+  <script defer src="/static/admin.js"></script>
+</head>
+<body>
+<header><a href="/">Mukti</a> Operations <span id="identity"></span></header>
+<div id="message" role="alert"></div>
+<main id="app" aria-live="polite">Loading workspace…</main>
+<template id="signin">
+  <form id="login" class="panel">
+    <small>STAFF ACCESS</small><h1>Sign in to Mukti</h1>
+    <label>Username<input name="username" autocomplete="username" required></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Sign in</button>
+    <a href="/">Return to public services</a>
+  </form>
+</template>
+</body>
+</html>
