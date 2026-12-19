@@ -44,7 +44,7 @@ async function refresh(){
 }
 function render(){
   const pages = {Requests:queue};
-  if (!readonly()) Object.assign(pages,{Resources:inventory,Registrations:people,Reports:reports});
+  if (!readonly()) Object.assign(pages,{Resources:inventory,Registrations:people,Plantations:plantations,Reports:reports});
   if (data.user.role==='admin') pages.Settings = settings;
   app.innerHTML = `<nav aria-label="Operations">${Object.keys(pages).map(name=>`<button data-tab="${name}" ${name===tab?'aria-current="page"':''}>${name}</button>`).join('')}</nav>
     <div class="row"><h1>${tab}</h1><button class="secondary" data-action="refresh">Refresh</button></div>
@@ -71,6 +71,7 @@ function showList(){
   $('#list').innerHTML = filtered().map(r=>`<details data-id="${esc(r.id)}" ${expanded===r.id?'open':''}>
     <summary><strong>#${esc(r.id)} · ${title(r.service)}</strong> ${tag(r.status)} · ${esc(r.location)} · <time>${esc(r.created)}</time></summary>
     <p>${esc(r.text)}</p><p>${esc(r.phone)} ${esc(r.blood_group)}</p>
+    ${!readonly() && r.service==='blood'?`<p>Available local registrations with the same group · ${r.donors.map(id=>'#'+id).join(', ')||'None'}. Eligibility and donation decisions require a blood bank and qualified professionals.</p>`:''}
     ${(r.duplicates||[]).map(d=>`<p class="tag review">Possible duplicate #${esc(d.id)} · score ${esc(d.score)} · ${esc(d.reason)}. Verify before closing.</p>`).join('')}
     ${r.resources?.length?`<p>Assignment · ${r.resources.map(resourceName).join(', ')}</p>`:''}
     <ol>${(r.history||[]).map(h=>`<li>${title(h.status)} <time>${esc(h.created)}</time> ${esc(h.note)}</li>`).join('')}</ol>
@@ -93,8 +94,29 @@ function inventory(){
     <section class="grid">${data.resources.map(x=>`<div class="panel"><h2>${esc(x.name)}</h2><p>${title(x.kind)} · ${esc(x.location)}</p><p>${tag(x.state)}</p>
     ${x.state==='busy'?'':`<form data-api="resource" data-id="${esc(x.id)}"><button class="secondary" name="state" value="${x.state==='available'?'maintenance':'available'}">${x.state==='available'?'Mark unavailable':'Restore availability'}</button></form>`}</div>`).join('')||empty}</section>`;
 }
+function plantations(){
+  const helpers=data.resources.filter(x=>x.kind==='volunteer' && x.state==='available');
+  return `<form data-api="plot" class="panel">${branch()}<label>Site<input name="site" required></label>
+    <label>Planted<input name="planted" type="number" min="1" required></label>
+    <label>Steward (no dispatch)<select required name="volunteer">${helpers.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.location)}</option>`).join('')}</select></label><button>Add plot</button></form>
+    ${data.plots.map(p=>`<section class="panel"><h2>${esc(p.site)} · ${esc(p.location)}</h2>
+      <p>${p.planted} planted · ${resourceName(p.volunteer)} · ${p.visits.length?Math.round(100*p.visits[0].living/p.planted)+'% surviving':'Awaiting visit'}</p>
+      <form data-api="visit" data-id="${p.id}"><label>Living trees<input name="living" type="number" min="0" max="${p.planted}" required></label><label>Maintenance<input name="note" maxlength="80" required></label><button>Record visit</button></form>
+      ${p.visits.map(v=>`<p>${v.created} · ${v.living} living · ${esc(v.note)}</p>`).join('')}</section>`).join('')||empty}`;
+}
+function enrollment(x){
+  if(!x.verified) return '';
+  if(x.kind==='donor') return `<form data-api="donor" data-id="${x.id}"><button name="available" value="${!x.available}">${x.available?'Pause availability':'Restore availability'}</button></form>`;
+  if(x.kind!=='member') return '';
+  const due=x.payments[0]?.renewal;
+  return `<p>${due?'Renewal '+due+(Date.parse(due)<=Date.now()?' · Due':''):'No contributions'} · ₹${x.payments.reduce((s,y)=>s+y.rupees,0)} total</p>
+    <form data-api="contribution" data-id="${x.id}"><label>Demo amount (₹)<input type="number" min="1" name="rupees" required></label>
+    <label>Next renewal<input type="date" name="renewal" required></label><button>Record only · no payment</button></form>
+    ${x.payments.map(y=>`<p>Demo receipt #${y.id} · ₹${y.rupees} · ${y.created}</p>`).join('')}`;
+}
 function people(){
-  return data.registrations.map(x=>`<section class="panel"><h2>${esc(x.name)} · ${title(x.kind)}</h2>
+  return data.registrations.map(x=>`<section class="panel"><h2>#${x.id} · ${esc(x.name)} · ${title(x.kind)}</h2>
+    ${enrollment(x)}
     <p>${esc(x.location)} · ${esc(x.phone)} ${esc(x.blood_group)}</p>
     ${x.verified?tag('verified'):`<form data-api="verify" data-id="${esc(x.id)}"><button>Verify registration</button></form>`}</section>`).join('')||empty;
 }

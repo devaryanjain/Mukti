@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!app.py
+!ai.py
+!schema.sql
+!static/
+!static/**
+!knowledge/
+!knowledge/**

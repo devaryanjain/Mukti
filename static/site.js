@@ -38,7 +38,16 @@ async function api(path,data){
  if(!res.ok)throw Error(typeof body.detail==='string'?body.detail:t('Check your details','विवरण जाँचें'))
  return body
 }
-api('impact').then(d=>$('#impact').textContent=d.branches.join(' · ')+' — '+t('Completed requests','पूरे अनुरोध')+' '+d.completed).catch(()=>$('#impact').textContent=t('Unavailable','अनुपलब्ध'))
+let locations=[]
+function addLocations(form){
+ const menu=form?.elements.location
+ if(menu)for(const name of locations)if(!Array.from(menu.options).some(o=>o.value===name))menu.add(new Option(name,name))
+}
+api('impact').then(d=>{
+ locations=d.branches
+ addLocations(document.querySelector('dialog form'))
+ $('#impact').textContent=locations.join(' · ')+' — '+t('Completed requests','पूरे अनुरोध')+' '+d.completed
+}).catch(()=>$('#impact').textContent=t('Unavailable','अनुपलब्ध'))
 
 const field=(title,name,attrs='maxlength="60"')=>'<label>'+title+'<input required name="'+name+'" '+attrs+'></label>'
 const select=(title,name,values,optional=false)=>'<label>'+title+'<select name="'+name+'" '+(optional?'':'required')+'><option value="">—</option>'+values.map(v=>'<option value="'+v+'">'+nameOf(v)+'</option>').join('')+'</select></label>'
@@ -51,6 +60,7 @@ function show(title,content,action,callback){
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
  const form=panel.querySelector('form')
+ addLocations(form)
  form.onsubmit=async e=>{
   e.preventDefault()
   const btn=form.querySelector('button'),err=form.querySelector('[role=alert]'),out=form.querySelector('output:last-child')

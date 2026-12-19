@@ -3,6 +3,7 @@ import os
 import secrets
 import sqlite3
 import time
+from datetime import date
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
@@ -375,6 +376,22 @@ def dashboard(auth: Auth):
         + " ORDER BY id DESC",
         args,
     )
+    for r in registrations:
+        if r["kind"] == "donor":
+            r["available"] = not db.execute(
+                "SELECT 1 FROM donor_pauses WHERE id=?", (r["id"],)
+            ).fetchone()
+        if r["kind"] == "member":
+            r["payments"] = rows(
+                db,
+                "SELECT * FROM contributions WHERE member=? ORDER BY id DESC",
+                (r["id"],),
+            )
+    plots = [] if volunteer else rows(db, "SELECT * FROM plots" + where, args)
+    for plot in plots:
+        plot["visits"] = rows(
+            db, "SELECT * FROM inspections WHERE plot=? ORDER BY id DESC", (plot["id"],)
+        )
     for c in cases:
         rid = c["id"]
         c["resources"] = [
@@ -400,6 +417,7 @@ def dashboard(auth: Auth):
             r["id"]
             for r in registrations
             if r["kind"] == "donor"
+            and r["available"]
             and r["verified"]
             and r["location"] == c["location"]
             and c["service"] == "blood"
@@ -435,6 +453,7 @@ def dashboard(auth: Auth):
         branches=branches(db),
         resources=resources,
         registrations=registrations,
+        plots=plots,
         users=rows(db, "SELECT username,role,location FROM users") if admin else [],
     )
 
@@ -600,4 +619,97 @@ def user(b: User, auth: Auth):
     )
     db.execute("DELETE FROM sessions WHERE username=?", (b.username,))
     audit(db, u, "user " + b.role, b.username)
+    return {"ok": True}
+
+
+class Availability(Record):
+    available: bool
+
+
+@app.post("/api/donor")
+def donor(b: Availability, auth: Auth):
+    db, u = auth
+    r = db.execute(
+        "SELECT location FROM registrations WHERE kind='donor' AND verified AND id=?",
+        (b.id,),
+    ).fetchone()
+    check(r)
+    allowed(u, r[0])
+    db.execute(
+        "DELETE FROM donor_pauses WHERE id=?"
+        if b.available
+        else "INSERT OR IGNORE INTO donor_pauses VALUES(?)",
+        (b.id,),
+    )
+    audit(db, u, "donor availability " + str(b.available), b.id)
+    return {"ok": True}
+
+
+class Contribution(Record):
+    rupees: int = Field(ge=1, le=1000000)
+    renewal: date
+
+
+@app.post("/api/contribution")
+def contribution(b: Contribution, auth: Auth):
+    db, u = auth
+    r = db.execute(
+        "SELECT location FROM registrations WHERE kind='member' AND verified AND id=?",
+        (b.id,),
+    ).fetchone()
+    check(r)
+    allowed(u, r[0])
+    rid = db.execute(
+        "INSERT INTO contributions(member,rupees,renewal) VALUES(?,?,?)",
+        (b.id, b.rupees, b.renewal.isoformat()),
+    ).lastrowid
+    audit(db, u, "demo receipt", rid)
+    return {"ok": True}
+
+
+class Plot(BaseModel):
+    site: Name
+    location: Name
+    planted: int = Field(ge=1, le=100000)
+    volunteer: int
+
+
+@app.post("/api/plot")
+def plot(b: Plot, auth: Auth):
+    db, u = auth
+    allowed(u, b.location)
+    check(
+        any(
+            r["kind"] == "volunteer"
+            and r["location"] == b.location
+            and r["id"] == b.volunteer
+            and r["state"] == "available"
+            for r in inventory(db)
+        ),
+        "Choose an available local volunteer",
+    )
+    rid = db.execute(
+        "INSERT INTO plots(location,site,planted,volunteer) VALUES(?,?,?,?)",
+        (b.location, b.site, b.planted, b.volunteer),
+    ).lastrowid
+    audit(db, u, "plot", rid)
+    return {"ok": True}
+
+
+class Visit(Record):
+    living: int = Field(ge=0)
+    note: Name
+
+
+@app.post("/api/visit")
+def visit(b: Visit, auth: Auth):
+    db, u = auth
+    p = db.execute("SELECT * FROM plots WHERE id=?", (b.id,)).fetchone()
+    check(p and b.living <= p["planted"])
+    allowed(u, p["location"])
+    db.execute(
+        "INSERT INTO inspections(plot,living,note) VALUES(?,?,?)",
+        (b.id, b.living, b.note),
+    )
+    audit(db, u, "maintenance", b.id)
     return {"ok": True}

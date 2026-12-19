@@ -1,2 +1,45 @@
 # Mukti
 AI-Driven Community Service and Coordination System
+
+Dev Aryan Jain · VIT Vellore · B.Tech Information Technology, 2023–2027
+
+A local bilingual capstone demo. Use fictional details only. Nothing is dispatched or charged.
+
+## Windows PowerShell
+
+From the repository root, use Python 3.14. For a fresh clone run the following once.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -c "import secrets;open('.env','x').write('MUKTI_ADMIN_PASSWORD='+secrets.token_urlsafe(24))"
+```
+
+If ensurepip is unavailable, create the environment with `python -m venv --without-pip .venv`, then use `python -m pip --python .venv install pip -r requirements.txt`. Existing workspaces with .env and .venv can start directly.
+
+```powershell
+.\.venv\Scripts\python -m uvicorn app:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Open [Mukti](http://127.0.0.1:8000), [Operations](http://127.0.0.1:8000/admin) or [API documentation](http://127.0.0.1:8000/docs). Sign in as **admin** with the generated password in your private .env file. That value initializes the database only once. Change the account through Settings. Never share .env, database files or tracking codes.
+
+Try “Lalitpur mein Mukti Rath chahiye”, enter 0000000000 and confirm. Save the private code. In Operations expand the case, review, verify, select Demo Rath, approve, start and complete. Track the code on the public page. Create separate staff users in Settings. Link each volunteer account to its own volunteer resource.
+
+## Configuration and verification
+
+See .env.example for optional settings. Default database is mukti.db. The default assistant uses rules and concept vectors with extractive citations. See [evaluation and model setup](EVALUATION.md) for optional local generation. No cloud credentials required.
+
+```powershell
+.\.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python evaluate.py
+.\.venv\Scripts\python -m pip install playwright
+.\.venv\Scripts\python browser_test.py
+```
+
+The browser test needs installed Chrome, starts an isolated service on port 8197 and writes screenshots to ignored local/. No Node build step is required.
+
+## Container preparation
+
+With Docker available, build with `docker build -t mukti .` and run with `docker run --rm --env-file .env -e MUKTI_DB=/data/mukti.db -v mukti-data:/data -p 127.0.0.1:8000:8000 mukti`. Stop any other local instance on port 8000 first. Loopback inference endpoints on the host are not automatically reachable in a container. Container execution remains untested.
+
+See [handoff](HANDOFF.md), [architecture](ARCHITECTURE.md), [academic scope](docs/ACADEMIC.md) and [dependencies](docs/DEPENDENCIES.md).

@@ -1,0 +1,12 @@
+# Architecture
+One FastAPI process serves static browser modules and JSON on a shared origin. Plain JavaScript avoids a build step. SQLite keeps the Windows demo portable. HTTP inference adapters isolate optional heavyweight models. See schema.sql for the executable schema and /docs for OpenAPI.
+
+## Data and invariants
+Branches own requests, resources, registrations and plots. Staff reference a branch and volunteers also reference one unique resource. Passwords use individually salted PBKDF2-HMAC-SHA256 (600,000 rounds). Sessions are random opaque cookies backed by expiring digests. The public tracking token is separately hashed.
+
+Submitted → review → verified → assigned → active → completed. Cancellation is possible before completion. Each transition appends history. A write transaction acquires a SQLite reservation before checking scope and state. A partial unique index prevents two live allocations per resource. Terminal transitions release resources and retain assignment history. Administrative writes record actor and subject. UTC timestamps are used throughout.
+
+Recommendations require exact branch, availability and either matching equipment or a volunteer. Duplicate score 0.8 means same phone and service, 1.0 adds same branch. These are flags for people, not calibrated probabilities. Same-group donor registration matches require coordinator verification and availability. Plot stewardship records responsibility without booking a dispatch.
+
+## Limits
+Single-process rate limiting and in-memory retrieval suit small demos. The dashboard currently loads all scoped records. Use paginated queries, centralized throttling, TLS, backups, retention and erasure policies, incident review and role auditing before field use. SQLite is plaintext at rest. Move to PostgreSQL with versioned migrations, row locks and the same partial uniqueness invariant before scaling writers. Adding tables is idempotent on startup. Changes to existing columns require an explicit migration.
