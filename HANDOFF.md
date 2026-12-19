@@ -1,5 +1,18 @@
 # Resume Mukti
 
+## Start here
+
+Use [the Windows reproduction guide](docs/REPRODUCE.md) for a clean clone, exact artifacts, environment setup and the verification sequence. [README](README.md) has the short restart commands. Run Git commands from the repository root. Keep existing .env and database files intact. Inspect only variable names when diagnosing configuration.
+
+## P0 audit and prioritized next work
+
+1. **Reproducibility.** No outstanding blocker was identified for the tested local demonstration. Validate the new pinned installation on a second clean Windows x64 host when available. The follow-up checked installed environments and cached artifacts. It did not repeat the full network download. The three model and runtime downloads plus tokenizer are outside Git. If setup fails, check interpreter architecture, free disk, checksums and port readiness before changing dependencies. Resolve the Starlette HTTPX deprecation before upgrading.
+2. **Before field use.** Obtain approved bilingual procedures and contact information. Confirm staff authority, retention, consent withdrawal, deletion and backup policies. SQLite stores plaintext records. The gallery is illustrative. No live dispatch, payments or notifications. Use synthetic data exclusively.
+3. **Before academic generalization.** Obtain unseen multilingual examples and independent labels. The current scores are synthetic regression results. The small Qwen model can misclassify requests. It selects constrained passages and may miss unsupported paraphrases. Branch matching uses known names. Human verification remains required.
+4. **Before any deployment.** Docker and Podman were unavailable. Verify a Linux build, non-root volume access and restart persistence when a runtime exists. The current image serves the offline demo. No public hosting or paid CI is authorized.
+
+The source audit through a24bd1c checked all seven locally reachable commits. No real credentials or sensitive records were identified. Synthetic fixture numbers and test-only passwords are intentional. Recheck the staged diff before each push and keep model files, .env, databases and browser output ignored.
+
 ## Latest verification
 
 Start with [P0 review](docs/ACCEPTANCE.md). The last run passed 20 pytest checks, public_checks.py, staff_checks.py, browser_test.py in offline and --ai modes, verify_models.py and pip check. One Starlette HTTPX deprecation warning remains. See README for commands. A listening web port alone does not guarantee model availability. Start missing model processes in separate terminals. If the web process was started in rules mode, stop that process with Ctrl+C before running start_ai.py.

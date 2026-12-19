@@ -5,7 +5,7 @@ From the project root, use Python 3.11 for the separate embedding environment. T
 
 ```powershell
 py -3.11 -m venv local/vectors
-.\local\vectors\Scripts\python -m pip install onnxruntime==1.32.0 tokenizers==1.0.0 numpy==2.4.6
+.\local\vectors\Scripts\python -m pip install -r requirements-vectors.txt
 .\local\vectors\Scripts\python embeddings.py --download
 ```
 

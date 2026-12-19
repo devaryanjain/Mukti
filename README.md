@@ -7,7 +7,9 @@ A local bilingual capstone demo. Use fictional details only. Nothing is dispatch
 
 ## Windows PowerShell
 
-From the repository root, use Python 3.14. For a fresh clone run the following once.
+For the **complete Windows x64 setup**, follow [the reproduction guide](docs/REPRODUCE.md) from a fresh clone. It covers Python versions, pinned dependencies, local models, checksums, database creation and verification. Existing installations can jump to [local AI startup](#start-with-real-local-ai).
+
+For the rules-only demo from the repository root, use Python 3.14. Run the following once.
 
 ```powershell
 python -m venv .venv
@@ -27,7 +29,7 @@ Try “Lalitpur mein Mukti Rath chahiye”, enter 0000000000 and confirm. Save t
 
 ## Start with real local AI
 
-The current workspace has verified model downloads. On a fresh Windows x64 clone first follow [MiniLM setup](docs/MINILM.md) and [Qwen setup](inference/README.md). With the basic web server stopped, run each command in its own terminal from the repository root. Wait for model startup before the third command.
+After the [one-time setup](docs/REPRODUCE.md), stop any rules-only web server. Run each command in its own terminal from the repository root. Wait for model startup before the third command.
 
 ```powershell
 .\local\vectors\Scripts\python embeddings.py
@@ -44,7 +46,7 @@ See .env.example for optional settings. Default database is mukti.db. The defaul
 ```powershell
 .\.venv\Scripts\python -m pytest -q
 .\.venv\Scripts\python evaluate.py
-.\.venv\Scripts\python -m pip install playwright
+.\.venv\Scripts\python -m pip install -r requirements-browser.txt
 .\.venv\Scripts\python browser_test.py
 ```
 
