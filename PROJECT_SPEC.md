@@ -1,4 +1,6 @@
 # Mukti scope
+
+The public experience is a single bilingual page with service and action dialogs. The separate staff interface is in English. Location suggestions use the three reported towns, with manual selection for added branches. The current knowledge source is provisional. See [acceptance coverage](docs/ACCEPTANCE.md).
 AI-Driven Community Service and Coordination System · Dev Aryan Jain · VIT Vellore · B.Tech IT 2023–2027.
 
 A bilingual prototype for the reported Mukti Sanstha context in Lalitpur, Mahroni and Talbehat. No approved field data or research documents accompanied the repository. All routes, branches, roles and procedures are demonstration assumptions.

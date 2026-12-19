@@ -6,6 +6,41 @@ import ai
 
 @patch.multiple(ai, EMBED="", LLM="")
 class AITests(unittest.TestCase):
+    def test_unknown_details_do_not_call_inference(self):
+        with patch.object(ai, "retrieve") as retrieve:
+            for q in ("freezer rent", "volunteer ki salary", "रथ का नंबर"):
+                self.assertEqual(ai.chat(q)["sources"], [])
+            retrieve.assert_not_called()
+
+    def test_knowledge_validation(self):
+        path = ai.Path("fake.txt")
+        with (
+            patch.object(ai, "KNOWLEDGE") as directory,
+            patch.object(
+                ai.Path,
+                "read_text",
+                return_value="bad section\n\nVolunteer\nVolunteer registration\nस्वयंसेवक\n\nVOLUNTEER\nambiguous\nअमान्य",
+            ),
+        ):
+            directory.glob.return_value = [path]
+            assert list(ai.documents()) == [
+                ("Volunteer", "Volunteer registration", "स्वयंसेवक", "fake.txt")
+            ]
+            assert ai.chat("swayamsevak")["sources"] == ["Volunteer (fake.txt)"]
+
+    def test_provider_bad_vectors_fall_back(self):
+        with (
+            patch.object(ai, "EMBED", "bad"),
+            patch.object(
+                ai,
+                "api",
+                return_value={"data": [{"embedding": [float("nan")], "index": 0}]},
+            ),
+        ):
+            with self.assertRaises(ValueError):
+                ai.vectors(["blood"], "bad")
+            assert ai.chat("blood donation")["mode"] == "Demo extract · concepts"
+
     def test_model_cannot_replace_explicit_fields(self):
         wrong = dict(
             service="blood",

@@ -38,6 +38,7 @@ function signIn(){
 }
 async function refresh(){
   data = await api('dashboard');
+  if(data.user.role!=='admin') data.branches=[data.user.location];
   const {username,role,location} = data.user;
   $('#identity').innerHTML = `${esc(username)} · ${title(role)} ${esc(location)} <button data-action="logout">Sign out</button>`;
   render();
@@ -46,11 +47,30 @@ function render(){
   const pages = {Requests:queue};
   if (!readonly()) Object.assign(pages,{Resources:inventory,Registrations:people,Plantations:plantations,Reports:reports});
   if (data.user.role==='admin') pages.Settings = settings;
+  if (!Object.hasOwn(pages,tab)) tab='Requests';
   app.innerHTML = `<nav aria-label="Operations">${Object.keys(pages).map(name=>`<button data-tab="${name}" ${name===tab?'aria-current="page"':''}>${name}</button>`).join('')}</nav>
     <div class="row"><h1>${tab}</h1><button class="secondary" data-action="refresh">Refresh</button></div>
     ${pages[tab]()}`;
   if(tab==='Requests') showList();
+  if(tab==='Settings' || tab==='Plantations') updateHelpers();
 }
+function updateHelpers(){
+  const form=app.querySelector('form[data-api="user"],form[data-api="plot"]');
+  if(!form)return;
+  const menu=form.elements.resource_id || form.elements.volunteer;
+  const linking=!!form.elements.resource_id;
+  menu.parentElement.hidden=menu.disabled=linking && form.elements.role.value!=='volunteer';
+  menu.required=!menu.disabled;
+  menu.replaceChildren(new Option('Select a local volunteer',''));
+  for(const helper of data.resources){
+    if(helper.kind==='volunteer' && helper.location===form.elements.location.value && (linking || helper.state==='available')){
+      menu.add(new Option(helper.name,helper.id));
+    }
+  }
+}
+app.addEventListener('change',event=>{
+  if(['location','role'].includes(event.target.name))updateHelpers();
+});
 function queue(){
   const rows = data.requests;
   const totals = {'All requests':rows.length,Pending:count(rows,r=>['submitted','review','verified'].includes(r.status)),Active:count(rows,r=>['assigned','active'].includes(r.status)),Completed:count(rows,r=>r.status==='completed')};
@@ -95,10 +115,9 @@ function inventory(){
     ${x.state==='busy'?'':`<form data-api="resource" data-id="${esc(x.id)}"><button class="secondary" name="state" value="${x.state==='available'?'maintenance':'available'}">${x.state==='available'?'Mark unavailable':'Restore availability'}</button></form>`}</div>`).join('')||empty}</section>`;
 }
 function plantations(){
-  const helpers=data.resources.filter(x=>x.kind==='volunteer' && x.state==='available');
   return `<form data-api="plot" class="panel">${branch()}<label>Site<input name="site" required></label>
     <label>Planted<input name="planted" type="number" min="1" required></label>
-    <label>Steward (no dispatch)<select required name="volunteer">${helpers.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.location)}</option>`).join('')}</select></label><button>Add plot</button></form>
+    <label>Steward (no dispatch)<select required name="volunteer"></select></label><button>Add plot</button></form>
     ${data.plots.map(p=>`<section class="panel"><h2>${esc(p.site)} · ${esc(p.location)}</h2>
       <p>${p.planted} planted · ${resourceName(p.volunteer)} · ${p.visits.length?Math.round(100*p.visits[0].living/p.planted)+'% surviving':'Awaiting visit'}</p>
       <form data-api="visit" data-id="${p.id}"><label>Living trees<input name="living" type="number" min="0" max="${p.planted}" required></label><label>Maintenance<input name="note" maxlength="80" required></label><button>Record visit</button></form>
@@ -125,7 +144,7 @@ function settings(){
     <label>New branch<input name="name" required></label><button>Add branch</button></form>
     <h2>Staff access</h2><form class="panel" data-api="user"><label>Username<input name="username" required autocomplete="off"></label>
     <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="12"></label>
-    <label>Role<select name="role">${options(['volunteer','coordinator','admin'])}</select></label>${branch()}<label>Volunteer link<select name="resource_id"><option value="">None</option>${data.resources.filter(r=>r.kind==='volunteer').map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.location)}</option>`).join('')}</select></label><button>Save account</button></form>
+    <label>Role<select name="role">${options(['volunteer','coordinator','admin'])}</select></label>${branch()}<label>Volunteer link<select name="resource_id"></select></label><button>Save account</button></form>
     ${data.users.map(u=>`<div class="panel">${esc(u.username)} · ${title(u.role)} · ${esc(u.location)}</div>`).join('')}`;
 }
 function reports(){

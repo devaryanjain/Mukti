@@ -19,7 +19,7 @@ def client(monkeypatch):
     monkeypatch.setenv("MUKTI_ADMIN_PASSWORD", PW)
     monkeypatch.setenv("MUKTI_SECURE_COOKIE", "0")
     app.hits.clear()
-    with TestClient(app.app) as c:
+    with TestClient(app.app, base_url="http://127.0.0.1") as c:
         yield c
     dbfile.unlink(missing_ok=True)
 
@@ -30,6 +30,103 @@ def login(c, user="admin"):
 
 def dash(c):
     return c.get("/api/dashboard").json()
+
+
+def test_boundaries(client):
+    c = client
+    assert c.get("/health").json() == {"status": "ok"}
+    assert c.get("/health", headers={"Host": "unknown.example"}).status_code == 400
+    assert (
+        c.post(
+            "/api/requests", json=CASE, headers={"Origin": "https://other.example"}
+        ).status_code
+        == 403
+    )
+    assert c.post("/api/requests", json={**CASE, "confirmed": 1}).status_code == 422
+    assert (
+        c.post("/api/requests", json={**CASE, "text": "a" * 33000}).status_code == 413
+    )
+    assert (
+        c.post(
+            "/api/register",
+            json=dict(
+                kind="member",
+                consent=1,
+                phone=CASE["phone"],
+                name="Synthetic",
+                location="Lalitpur",
+            ),
+        ).status_code
+        == 422
+    )
+    login(c)
+    response = c.get("/api/dashboard")
+    assert response.headers["cache-control"] == "no-store"
+    assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
+    assert not response.json()["requests"]
+    assert (
+        c.post("/api/resource", json={"id": 2**64, "state": "available"}).status_code
+        == 422
+    )
+    assert c.post("/api/requests", json={**CASE, "blood_group": "O+"}).is_success
+    assert dash(c)["requests"][0]["blood_group"] == ""
+    with app.connection() as db:
+        db.execute("UPDATE sessions SET expires=0")
+    assert c.get("/api/dashboard").status_code == 401
+
+
+def test_password_change_during_login(client, monkeypatch):
+    original = app.password
+
+    def interrupted(value, salt):
+        with app.connection() as db:
+            db.execute(
+                "UPDATE users SET password=? WHERE username='admin'",
+                (original("another-test-password"),),
+            )
+        return original(value, salt)
+
+    monkeypatch.setattr(app, "password", interrupted)
+    assert (
+        client.post("/api/login", json=dict(username="admin", password=PW)).status_code
+        == 401
+    )
+    assert client.get("/api/dashboard").status_code == 401
+
+
+def test_staff_scope_across_programs(client):
+    c = client
+    login(c)
+    assert c.post(
+        "/api/user",
+        json=dict(
+            role="coordinator", username="branch", password=PW, location="Talbehat"
+        ),
+    ).is_success
+    for i, kind in enumerate(["donor", "member"], 1):
+        assert c.post(
+            "/api/register",
+            json=dict(
+                kind=kind,
+                consent=True,
+                name="Demo",
+                phone=CASE["phone"],
+                location="Lalitpur",
+                blood_group="A+",
+            ),
+        ).is_success
+        assert c.post("/api/verify", json={"id": i}).is_success
+    assert not dash(c)["registrations"][1]["blood_group"]
+    login(c, "branch")
+    assert dash(c)["registrations"] == []
+    for path, body in [
+        ("resource", dict(id=1, state="maintenance")),
+        ("user", dict(username="demo", password=PW, role="admin", location="Talbehat")),
+        ("donor", dict(id=1, available=False)),
+        ("contribution", dict(id=2, rupees=20, renewal="2027-10-01")),
+        ("plot", dict(site="Garden", planted=10, location="Lalitpur", volunteer=3)),
+    ]:
+        assert c.post("/api/" + path, json=body).status_code == 403
 
 
 def status(c, i, s, code=200, **kw):

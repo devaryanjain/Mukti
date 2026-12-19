@@ -1,5 +1,9 @@
 # AI evaluation and setup
 
+See [the 36-prompt multilingual comparison](docs/STUDY.md) for original and post-fix measurements. The tables below are historical development runs. Current retrieval can recover a single exact topic match on a hybrid miss and filters out-of-scope questions before retrieval.
+
+Run `python -X utf8 verify_models.py` with both local services online to verify the actual Qwen runtime, distinct 384-dimensional MiniLM vectors and changing citations against randomly generated test evidence. This check uses a temporary directory and leaves the application knowledge untouched.
+
 Run `python evaluate.py` from the project root. It reads shell variables directly. Leave both model names empty for the measured baseline. Run `python -m pytest -p no:cacheprovider test_ai.py` for deterministic tests including mocked valid and invalid model responses.
 
 ## Local inference

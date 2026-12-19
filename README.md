@@ -50,6 +50,18 @@ See .env.example for optional settings. Default database is mukti.db. The defaul
 
 The browser test needs installed Chrome, starts an isolated service on port 8197 and writes screenshots to ignored local/. No Node build step is required.
 
+Additional checks use separate synthetic databases on ports 8196 and 8195. The model checks require both inference services and a writable local/ directory.
+
+```powershell
+.\.venv\Scripts\python public_checks.py
+.\.venv\Scripts\python staff_checks.py
+.\.venv\Scripts\python -X utf8 verify_models.py
+.\.venv\Scripts\python -X utf8 study.py --embeddings-only
+.\.venv\Scripts\python -X utf8 study.py
+```
+
+Visit [health](http://127.0.0.1:8000/health) to check database readiness. Review [P0 coverage](docs/ACCEPTANCE.md) and [the multilingual comparison](docs/STUDY.md).
+
 ## Container preparation
 
 With Docker available, build with `docker build -t mukti .` and run with `docker run --rm --env-file .env -e MUKTI_DB=/data/mukti.db -v mukti-data:/data -p 127.0.0.1:8000:8000 mukti`. Stop any other local instance on port 8000 first. Loopback inference endpoints on the host are not automatically reachable in a container. Container execution remains untested.

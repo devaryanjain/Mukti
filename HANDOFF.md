@@ -1,5 +1,11 @@
 # Resume Mukti
 
+## Latest verification
+
+Start with [P0 review](docs/ACCEPTANCE.md). The last run passed 20 pytest checks, public_checks.py, staff_checks.py, browser_test.py in offline and --ai modes, verify_models.py and pip check. One Starlette HTTPX deprecation warning remains. See README for commands. A listening web port alone does not guarantee model availability. Start missing model processes in separate terminals. If the web process was started in rules mode, stop that process with Ctrl+C before running start_ai.py.
+
+Repeat both study.py commands after retrieval changes. Preserve the original table in docs/STUDY.md. New synthetic prompts must be kept separate from tuned development results. Docker was unavailable. Next priorities are independent bilingual review, approved knowledge and a container smoke test when a runtime is available.
+
 For the verified local AI path use README's three-terminal instructions. If the services are already running, open http://127.0.0.1:8000 directly. Ports 8198, 18081 and 18082 are local inference only. Use start_ai.py --evaluate for both models. The ignored local/infer environment from a failed Python wheel experiment is unused. The verified standalone llama.cpp runtime lives under local/llama13494. The model weights and environments must be downloaded again on a fresh clone.
 Read AGENTS.md, TASKS.md and EVALUATION.md first. Work from the project root. Git origin is the owner's Mukti repository. Never force-push or commit local/, .env or *.db.
 

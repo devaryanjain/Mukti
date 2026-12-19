@@ -1,4 +1,6 @@
 # Capstone study
+
+The [extension study](STUDY.md) compares rules, hybrid multilingual embeddings and checked small-model generation on the same synthetic prompts. Use the original results for cross-method comparison. The post-fix scores quantify regressions after tuning. No findings about field response time or community outcomes are established.
 Dev Aryan Jain, VIT Vellore, B.Tech IT 2023–2027
 
 ## Problem and hypothesis

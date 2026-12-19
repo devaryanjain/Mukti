@@ -43,6 +43,12 @@ dialog::backdrop{background:#123f3999}
 #close{float:right;background:white;color:inherit;font-size:27px;padding:0 10px}
 #title{font-size:32px;margin:4px 0 22px}
 label{display:block;margin-block:14px;font-weight:600}
+label[hidden]{display:none}
+dialog h2:focus{outline:none}
+dialog output{user-select:text}
+dialog [role=alert]{color:#9a281a}
+html:lang(hi) h1{line-height:1.3}
+html:has(dialog[open]){overflow:hidden}
 input:not([type=checkbox]),textarea,select,output{display:block;width:100%;padding:11px;font:inherit;border:1px solid #abc1ba;background:white;color:inherit;border-radius:7px;margin-top:5px}
 output{background:#edf7ef;overflow-wrap:anywhere;white-space:pre-line;margin:15px 0}
 output:empty{display:none}

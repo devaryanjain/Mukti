@@ -14,10 +14,11 @@ from fastapi import FastAPI, Request, Response, HTTPException, Depends
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, StringConstraints, Field
+from pydantic import BaseModel, StringConstraints, Field, StrictBool, AfterValidator
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from typing_extensions import Annotated
 
-load_dotenv()
+load_dotenv(Path(__file__).with_name(".env"))
 import ai
 
 ROOT = Path(__file__).parent
@@ -27,6 +28,16 @@ Name = Annotated[
 Phone = Annotated[str, StringConstraints(pattern=r"^[0-9]{10}$")]
 Service = Literal["rath", "freezer", "rites", "blood", "plantation", "help"]
 Group = Literal["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
+
+
+def require_consent(value):
+    if value is not True:
+        raise ValueError("Explicit confirmation required")
+    return value
+
+
+Confirmed = Annotated[StrictBool, AfterValidator(require_consent)]
+Identifier = Annotated[int, Field(gt=0, le=2**63 - 1)]
 
 
 def check(ok, msg="Invalid input", code=400):
@@ -92,6 +103,9 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Mukti", lifespan=lifespan)
+app.add_middleware(
+    TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"], www_redirect=False
+)
 hits = defaultdict(deque)
 
 
@@ -100,11 +114,14 @@ async def guard(req: Request, call_next):
     if req.method == "POST":
         if (
             req.headers.get("sec-fetch-site") in ("cross-site", "same-site")
+            or req.headers.get("origin", str(req.base_url).rstrip("/"))
+            != str(req.base_url).rstrip("/")
             or req.headers.get("content-type", "").split(";")[0] != "application/json"
         ):
             return JSONResponse({"detail": "Same-origin JSON required"}, 403)
         if (
             not req.headers.get("content-length", "").isdigit()
+            or len(req.headers["content-length"]) > 5
             or int(req.headers["content-length"]) > 32768
         ):
             return JSONResponse({"detail": "Invalid body size"}, 413)
@@ -127,6 +144,12 @@ async def guard(req: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if req.url.path not in ("/docs", "/docs/oauth2-redirect", "/redoc"):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; base-uri 'none'; object-src 'none'; "
+            "frame-ancestors 'none'; form-action 'self'; img-src 'self' data:"
+        )
     return response
 
 
@@ -144,6 +167,18 @@ async def invalid(req, exc):
 @app.exception_handler(sqlite3.IntegrityError)
 async def conflict(req, exc):
     return JSONResponse({"detail": "Duplicate or unavailable record"}, 409)
+
+
+@app.exception_handler(sqlite3.OperationalError)
+async def unavailable(req, exc):
+    return JSONResponse({"detail": "Storage unavailable. Please retry."}, 503)
+
+
+@app.get("/health")
+def health():
+    with connection() as db:
+        db.execute("SELECT 1 FROM branches LIMIT 1")
+    return {"status": "ok"}
 
 
 @app.get("/")
@@ -195,7 +230,7 @@ class Case(Message):
     location: Name
     blood_group: Group = ""
     service: Service
-    confirmed: Literal[True]
+    confirmed: Confirmed
 
 
 def record(db, rid, status, note="", actor="public"):
@@ -212,7 +247,14 @@ def submit(b: Case):
         check(b.location in branches(db), "Unknown branch")
         rid = db.execute(
             "INSERT INTO requests(token,text,phone,service,location,blood_group) VALUES(?,?,?,?,?,?)",
-            (digest(token), b.text, b.phone, b.service, b.location, b.blood_group),
+            (
+                digest(token),
+                b.text,
+                b.phone,
+                b.service,
+                b.location,
+                b.blood_group if b.service == "blood" else "",
+            ),
         ).lastrowid
         record(db, rid, "submitted")
     return dict(token=token, status="submitted")
@@ -250,7 +292,7 @@ class Registration(BaseModel):
     phone: Phone
     location: Name
     blood_group: Group = ""
-    consent: Literal[True]
+    consent: Confirmed
 
 
 @app.post("/api/register")
@@ -262,7 +304,13 @@ def register(b: Registration):
         )
         db.execute(
             "INSERT OR IGNORE INTO registrations(kind,name,phone,location,blood_group) VALUES(?,?,?,?,?)",
-            (b.kind, b.name, b.phone, b.location, b.blood_group),
+            (
+                b.kind,
+                b.name,
+                b.phone,
+                b.location,
+                b.blood_group if b.kind == "donor" else "",
+            ),
         )
     return {"ok": True}
 
@@ -282,10 +330,13 @@ def login(b: Login, response: Response):
         check(row and secrets.compare_digest(row[0], encoded), "Invalid login", 401)
         token = secrets.token_urlsafe(32)
         db.execute("DELETE FROM sessions WHERE expires<?", (time.time(),))
-        db.execute(
-            "INSERT INTO sessions VALUES(?,?,?)",
-            (digest(token), b.username, time.time() + 28800),
+        # Recheck the observed hash inside the write transaction. A password
+        # reset during the slow comparison must also invalidate this login.
+        created = db.execute(
+            "INSERT INTO sessions SELECT ?,username,? FROM users WHERE username=? AND password=?",
+            (digest(token), time.time() + 28800, b.username, encoded),
         )
+        check(created.rowcount == 1, "Invalid login", 401)
     response.set_cookie(
         "mukti",
         token,
@@ -463,12 +514,12 @@ def dashboard(auth: Auth):
 
 
 class Record(BaseModel):
-    id: int
+    id: Identifier
 
 
 class Update(Record):
     status: Name
-    resources: list[int] = Field(default_factory=list, max_length=30)
+    resources: list[Identifier] = Field(default_factory=list, max_length=30)
     note: str = Field(default="", max_length=1000)
     service: Service | None = None
     location: Name | None = None
@@ -526,15 +577,15 @@ def change(b: Update, auth: Auth):
     if b.status in ("completed", "cancelled"):
         db.execute("UPDATE assignments SET released=1 WHERE request_id=?", (b.id,))
     db.execute(
-        "UPDATE requests SET status=?,service=?,location=? WHERE id=?",
-        (b.status, service, location, b.id),
+        "UPDATE requests SET status=?,service=?,location=?,blood_group=CASE WHEN ?='blood' THEN blood_group ELSE '' END WHERE id=?",
+        (b.status, service, location, service, b.id),
     )
     record(db, b.id, b.status, b.note, u["username"])
     return {"ok": True}
 
 
 class Resource(BaseModel):
-    id: int | None = None
+    id: Identifier | None = None
     state: Literal["maintenance", "available"] | None = None
     name: Name | None = None
     kind: Literal["rath", "freezer", "volunteer"] | None = None
@@ -594,7 +645,7 @@ def branch(b: Branch, auth: Auth):
 class User(Login):
     role: Literal["admin", "coordinator", "volunteer"]
     location: Name
-    resource_id: int | None = None
+    resource_id: Identifier | None = None
 
 
 @app.post("/api/user")
@@ -675,7 +726,7 @@ class Plot(BaseModel):
     site: Name
     location: Name
     planted: int = Field(ge=1, le=100000)
-    volunteer: int
+    volunteer: Identifier
 
 
 @app.post("/api/plot")

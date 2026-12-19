@@ -4,6 +4,7 @@ import json
 import math
 import os
 import re
+from http.client import HTTPException
 from functools import lru_cache
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -28,7 +29,16 @@ PHONE = re.compile(r"(?<!\d)(?:\+?91[ -]?)?([6-9](?:[ -]?\d){9})(?!\d)")
 URL = os.getenv("MUKTI_AI_URL", "http://127.0.0.1:11434/v1").rstrip("/")
 LLM = os.getenv("MUKTI_LLM_MODEL", "")
 EMBED = os.getenv("MUKTI_EMBED_MODEL", "")
-ERRORS = (OSError, ValueError, TypeError, LookupError, AttributeError, OverflowError)
+ERRORS = (
+    OSError,
+    ValueError,
+    TypeError,
+    LookupError,
+    AttributeError,
+    OverflowError,
+    HTTPException,
+)
+KNOWLEDGE = Path(__file__).with_name("knowledge")
 
 
 def matches(text, terms):
@@ -159,21 +169,51 @@ def intake(text):
 
 
 def documents():
-    for path in sorted(Path(__file__).with_name("knowledge").glob("*.txt")):
-        for section in re.split(r"\n\s*\n", path.read_text("utf-8").strip()):
-            title, en, hi = (" ".join(line.split()) for line in section.splitlines())
+    seen = set()
+    for path in sorted(KNOWLEDGE.glob("*.txt")):
+        try:
+            contents = path.read_text("utf-8-sig")
+        except (OSError, UnicodeError):
+            continue
+        for section in re.split(r"\n\s*\n", contents.strip()):
+            lines = [" ".join(line.split()) for line in section.splitlines()]
+            if len(lines) != 3 or not all(lines):
+                continue
+            title, en, hi = lines
+            if (
+                title.casefold() in seen
+                or len(title) > 80
+                or max(len(en), len(hi)) > 900
+            ):
+                continue
+            seen.add(title.casefold())
             yield title, en, hi, path.name
 
 
 def vectors(strings, model):
     if model:
+        if len(strings) > 32:
+            return [
+                v
+                for i in range(0, len(strings), 32)
+                for v in vectors(strings[i : i + 32], model)
+            ]
         rows = sorted(
             api("embeddings", model=model, input=strings)["data"],
             key=lambda r: r["index"],
         )
-        if len(rows) != len(strings):
+        if [r["index"] for r in rows] != list(range(len(strings))):
             raise ValueError()
-        return [r["embedding"] for r in rows]
+        result = [r["embedding"] for r in rows]
+        if any(
+            not isinstance(v, list)
+            or not v
+            or len(v) != len(result[0])
+            or not all(map(math.isfinite, v))
+            for v in result
+        ):
+            raise ValueError()
+        return result
     return [
         [float(k in concepts) for k in TOPICS if k != "help"]
         for concepts in (matches(s, TOPICS) for s in strings)
@@ -192,6 +232,8 @@ def cosine(a, b):
 
 def retrieve(text):
     docs = tuple(documents())
+    if not docs:
+        return [], "empty index"
     for model in dict.fromkeys([EMBED, ""]):
         try:
             rows = index(docs, model)
@@ -208,13 +250,31 @@ def retrieve(text):
                     ((score + 0.3 * cosine(sparse, by_doc[d]), d) for score, d in hits),
                     reverse=True,
                 )
-                return [d for score, d in hits[:3] if score >= 0.35], "minilm+concepts"
+                selected = [d for score, d in hits[:3] if score >= 0.35]
+                # Transliterated queries can be weak in the encoder even when
+                # their only topic maps exactly to a unique indexed title.
+                if not selected and sum(sparse) == 1:
+                    exact = [d for d in docs if by_doc[d] == sparse]
+                    if len(exact) == 1:
+                        selected = exact
+                return selected, "minilm+concepts"
             return [
                 d for score, d in hits[:3] if score >= (0.52 if model else 0.3)
             ], model or "concepts"
         except ERRORS:
             continue
     return [], "offline"
+
+
+# The demo corpus does not verify live inventory, identities or fee schedules.
+# Abstain before sending sensitive lookup requests to either model.
+UNSUPPORTED = re.compile(
+    r"\b(?:phone|numbers?|contact|timings?|hours|address|salary|salaries|wages?|payments?|"
+    r"prices?|fees?|charges?|rates?|rent(?:al)?|licen[cs]e|plates?|president|"
+    r"passwords?|credentials?|weather|kitne paise|kiraya|vetan|pata|samay)\b|"
+    r"नंबर|नम्बर|पता|समय|संपर्क|किराया|कीमत|वेतन|शुल्क|मौसम|पासवर्ड",
+    re.I,
+)
 
 
 def chat(text):
@@ -225,11 +285,9 @@ def chat(text):
         if hi
         else "I don't have enough verified information."
     )
+    if UNSUPPORTED.search(text):
+        return dict(answer=unknown, sources=[], mode="Insufficient context · scope")
     docs, method = retrieve(text)
-    if re.search(
-        r"phone|number|contact|timing|hours|address|नंबर|पता|समय|संपर्क", text, re.I
-    ):
-        docs = []
     if not docs:
         return dict(answer=unknown, sources=[], mode="Insufficient context · " + method)
     answer, chosen = docs[0][2 if hi else 1], [docs[0]]

@@ -8,4 +8,5 @@ COPY knowledge knowledge
 USER mukti
 ENV MUKTI_DB=/data/mukti.db
 EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD ["python","-c","from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health',timeout=3).close()"]
 CMD ["uvicorn","app:app","--host","0.0.0.0","--port","8000","--no-access-log"]

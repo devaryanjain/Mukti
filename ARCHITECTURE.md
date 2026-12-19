@@ -1,4 +1,9 @@
 # Architecture
+
+## Local boundaries
+Hostnames are restricted to localhost and 127.0.0.1. Application pages use a same-origin content security policy. The framework's interactive API documentation is exempt so its default assets can load. Browser writes must originate on the same origin. Login rechecks the password hash before issuing a session. Confirmation fields require boolean true. Non-blood cases and non-donor registrations discard structured blood groups. Free text can still contain sensitive information. Use fictional data only.
+
+Retrieval skips malformed sections and later duplicate titles. A hybrid miss can use one exact concept-title match. Certain unverified lookup topics are refused before model access. See docs/STUDY.md. GET /health checks database readiness only.
 One FastAPI process serves static browser modules and JSON on a shared origin. Plain JavaScript avoids a build step. SQLite keeps the Windows demo portable. HTTP inference adapters isolate optional heavyweight models. See schema.sql for the executable schema and /docs for OpenAPI.
 
 ## Data and invariants

@@ -1,4 +1,6 @@
 # Optional Windows CPU embeddings
+
+When the 0.35 hybrid cutoff rejects every result, a single exact concept matching just one title can recover that passage. [Study results](STUDY.md) include examples where transliteration benefited. `verify_models.py` checks live index refresh using temporary synthetic text.
 From the project root, use Python 3.11 for the separate embedding environment. The local workspace already has this installation. A fresh installation downloads about 135 MB of model assets plus dependencies.
 
 ```powershell

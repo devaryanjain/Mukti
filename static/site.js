@@ -1,6 +1,11 @@
 const $ = s=>document.querySelector(s), modal=$('dialog'), panel=$('#panel')
 let hi=localStorage.lang==='hi'
 const t=(en,h)=>hi?h:en
+const labels={Lalitpur:'ललितपुर',Mahroni:'महरौनी',Talbehat:'तालबेहट',submitted:'दर्ज हुआ',review:'समीक्षाधीन',verified:'सत्यापित',assigned:'कार्य सौंपा गया',active:'जारी है',completed:'पूरा हुआ',cancelled:'रद्द हुआ',service:'सेवा',location:'शाखा',phone:'फ़ोन',normal:'सामान्य',urgent:'तत्काल',urgency:'प्राथमिकता'}
+const translate=k=>hi&&Object.hasOwn(labels,k)?labels[k]:k
+const statusOf=k=>hi?translate(k):({review:'under review',active:'in progress'}[k]||k)
+$('#close').ariaLabel=t('Close','बंद करें')
+document.title=t('Mukti • Community services','मुक्ति • सामुदायिक सेवाएँ')
 const services={
  rath:['Mukti Rath','मुक्ति रथ','Request free funeral transportation.','निःशुल्क अंतिम यात्रा वाहन का अनुरोध करें।','M2 17V6h13v11H8m7-8h4l3 5v3h-2M7 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0m13 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
  freezer:['Freezer support','फ्रीज़र सेवा','Ask for preservation equipment.','संरक्षण उपकरण के लिए अनुरोध करें।','M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 11l4-2-1-4m15 8-4 2 1 4'],
@@ -9,7 +14,7 @@ const services={
  plantation:['Tree planting','वृक्षारोपण','Get involved in local planting initiatives.','स्थानीय वृक्षारोपण में शामिल हों।','M12 22V12Q11 3 22 3q0 9-10 9m0 5Q12 7 2 7q0 10 10 10'],
  help:['Community support','सामुदायिक सहायता','Describe another community need.','समुदाय की अन्य ज़रूरत बताएँ।','M12 21L3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z']
 }
-const nameOf=k=>services[k]?.[+hi]||k
+const nameOf=k=>services[k]?.[+hi]||translate(k)
 const icon=k=>'<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+services[k][4]+'"/></svg></span>'
 const link=(hash,label,cls='')=>'<a class="'+cls+'" href="#'+hash+'">'+label+'</a>'
 const scene='<svg viewBox="0 0 550 390" aria-hidden="true"><use href="#scene"/></svg>'
@@ -35,7 +40,11 @@ $('footer').innerHTML='Mukti · Dev Aryan Jain · VIT Vellore <a href="/admin">'
 async function api(path,data){
  const res=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
  const body=await res.json()
- if(!res.ok)throw Error(typeof body.detail==='string'?body.detail:t('Check your details','विवरण जाँचें'))
+ if(!res.ok){
+  if(res.status===404&&path==='track')throw Error(t('Tracking code not found. Check the code and try again.','ट्रैकिंग कोड नहीं मिला। कोड जाँचकर फिर कोशिश करें।'))
+  if(res.status===429)throw Error(t('Try again in a minute.','एक मिनट बाद फिर कोशिश करें।'))
+  throw Error(!hi&&typeof body.detail==='string'?body.detail:t('Check your details','विवरण जाँचें'))
+ }
  return body
 }
 let locations=[]
@@ -46,7 +55,7 @@ function addLocations(form){
 api('impact').then(d=>{
  locations=d.branches
  addLocations(document.querySelector('dialog form'))
- $('#impact').textContent=locations.join(' · ')+' — '+t('Completed requests','पूरे अनुरोध')+' '+d.completed
+ $('#impact').textContent=locations.map(translate).join(' · ')+' — '+t('Completed requests','पूरे अनुरोध')+' '+d.completed
 }).catch(()=>$('#impact').textContent=t('Unavailable','अनुपलब्ध'))
 
 const field=(title,name,attrs='maxlength="60"')=>'<label>'+title+'<input required name="'+name+'" '+attrs+'></label>'
@@ -61,15 +70,22 @@ function show(title,content,action,callback){
  modal.scrollTop=0
  const form=panel.querySelector('form')
  addLocations(form)
+ panel.querySelector('h2').tabIndex=-1
+ panel.querySelector('h2').focus({preventScroll:true})
  form.onsubmit=async e=>{
   e.preventDefault()
   const btn=form.querySelector('button'),err=form.querySelector('[role=alert]'),out=form.querySelector('output:last-child')
   err.textContent=out.textContent=''
   btn.disabled=true
-  btn.textContent='…'
+  btn.textContent=t('Please wait…','कृपया प्रतीक्षा करें…')
+  form.setAttribute('aria-busy','true')
   try{await callback(Object.fromEntries(new FormData(form)),out,form)}
-  catch(error){err.textContent=error.message}
-  finally{btn.disabled=false;btn.textContent=action}
+  catch(error){err.textContent=error instanceof TypeError?t('Connection lost. Please try again.','कनेक्शन टूट गया। फिर कोशिश करें।'):error.message}
+  finally{
+   form.removeAttribute('aria-busy')
+   btn.disabled=false;btn.textContent=action
+   if(form.isConnected&&modal.open&&(err.textContent||out.textContent))(err.textContent?err:out).scrollIntoView({block:'nearest'})
+  }
  }
  return form
 }
@@ -77,10 +93,14 @@ function review(text,d,k){
  const f=show(t('Review your request','अनुरोध जाँचें'),'<output></output>'+select(t('Service','सेवा'),'service',Object.keys(services))+details+blood(true)+consent('confirmed'),send,async(data,out,form)=>{
   if(!data.blood_group)delete data.blood_group
   const r=await api('requests',{...data,text,confirmed:true})
-  if(form.isConnected)show(t('Save your private tracking code','अपना गोपनीय ट्रैकिंग कोड सहेजें'),link('track',track+' →')).querySelector('output').textContent=r.status+'\n'+r.token
+  if(form.isConnected&&modal.open){
+   const receipt=show(t('Save your private tracking code','अपना गोपनीय ट्रैकिंग कोड सहेजें'),link('track',track+' →'))
+   receipt.querySelector('output').textContent=statusOf(r.status)+'\n'+r.token
+   receipt.querySelector('a').onclick=()=>{nextToken=r.token}
+  }
  })
  const checks=[...new Set([...(d.missing||[]),...(d.review||[])])]
- f.querySelector('output').textContent=[d.mode,d.summary,t('Suggested priority: ','सुझाई गई प्राथमिकता: ')+d.urgency,checks.length?t('Check: ','जाँचें: ')+checks.join(', '):''].filter(Boolean).join('\n')
+ f.querySelector('output').textContent=[d.mode,d.summary,t('Suggested priority: ','सुझाई गई प्राथमिकता: ')+translate(d.urgency),checks.length?t('Check: ','जाँचें: ')+checks.map(translate).join(', '):''].filter(Boolean).join('\n')
  for(const key of ['phone','location','service'])f.elements[key].value=d[key]||''
  if(k)f.elements.service.value=k
  function toggleBlood(){
@@ -91,6 +111,7 @@ function review(text,d,k){
  toggleBlood()
 }
 const kinds={volunteer:join,member:t('Membership interest · No payments','सदस्यता रुचि · कोई भुगतान नहीं'),donor:t('Donor registration','रक्तदाता पंजीकरण')}
+let nextToken=''
 function route(){
  const k=location.hash.slice(1)
  if(Object.hasOwn(services,k))show(nameOf(k),icon(k)+'<p>'+services[k][2+Number(hi)]+'</p>'+link('request/'+k,ask,'btn')+(k==='blood'?link('donor',kinds.donor,'btn secondary'):''))
@@ -99,11 +120,11 @@ function route(){
   show(bot?chat:ask,'<label>'+ (bot?t('Ask about services without personal details','निजी जानकारी के बिना सेवाओं के बारे में पूछें'):t('Describe the need and location','ज़रूरत और स्थान बताएँ'))+'<textarea name="text" rows="4" required minlength="3" maxlength="500" placeholder="Lalitpur mein Mukti Rath chahiye"></textarea></label>',bot?send:t('Review details','विवरण जाँचें'),async(data,out,form)=>{
     const d=await api(bot?'chat':'intake',data)
     if(bot)out.textContent=[d.mode,d.answer,...d.sources].join('\n')
-    else if(form.isConnected)review(data.text,d,k.slice(8))
+    else if(form.isConnected&&modal.open)review(data.text,d,k.slice(8))
   })
  }else if(k==='track')show(track,field(t('Private tracking code','गोपनीय ट्रैकिंग कोड'),'token','maxlength="160"'),track,async(data,out)=>{
    const r=await api('track',data)
-   out.textContent=[nameOf(r.service)+' · '+r.location,r.status,...r.history.map(h=>h.created+' · '+h.status)].join('\n')
+   out.textContent=[nameOf(r.service)+' · '+translate(r.location),statusOf(r.status),...r.history.map(h=>h.created+' UTC · '+statusOf(h.status))].join('\n')
  })
  else if(Object.hasOwn(kinds,k))show(kinds[k],field(t('Name','नाम'),'name')+details+(k==='donor'?blood(false):'')+consent('consent'),send,async(data,out,form)=>{
    await api('register',{...data,kind:k,consent:true})
@@ -111,6 +132,8 @@ function route(){
    out.textContent=t('Registration received for review.','पंजीकरण समीक्षा के लिए प्राप्त हुआ।')
  })
  else if(modal.open)modal.close()
+ if(k==='track')panel.querySelector('[name=token]').value=nextToken
+ nextToken=''
 }
 $('#close').onclick=()=>modal.close()
 modal.onclose=()=>{if(!modal.open&&!['#services','#contact','#main','#about'].includes(location.hash))history.replaceState(null,'',location.pathname)}
