@@ -41,7 +41,18 @@ class AITests(unittest.TestCase):
             patch.object(
                 ai,
                 "generate",
-                return_value={"answer": "Human review needed", "sources": ["Rath"]},
+                return_value={"answer": next(ai.documents())[1], "sources": ["Rath"]},
             ),
         ):
             self.assertTrue(ai.chat("rath")["mode"].startswith("LLM"))
+
+    def test_invented_statement_with_valid_title(self):
+        with (
+            patch.object(ai, "LLM", "test"),
+            patch.object(
+                ai,
+                "generate",
+                return_value={"answer": "Dispatch approved", "sources": ["Rath"]},
+            ),
+        ):
+            self.assertNotIn("approved", ai.chat("rath")["answer"])
