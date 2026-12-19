@@ -392,6 +392,10 @@ def dashboard(auth: Auth):
         plot["visits"] = rows(
             db, "SELECT * FROM inspections WHERE plot=? ORDER BY id DESC", (plot["id"],)
         )
+    duplicate_groups = defaultdict(list)
+    if not volunteer:
+        for case in cases:
+            duplicate_groups[case["phone"], case["service"]].append(case)
     for c in cases:
         rid = c["id"]
         c["resources"] = [
@@ -432,7 +436,7 @@ def dashboard(auth: Auth):
                 resources=[u["resource_id"]],
             )
         else:
-            for other in cases:
+            for other in duplicate_groups[c["phone"], c["service"]]:
                 if (
                     other["id"] != rid
                     and other["phone"] == c["phone"]

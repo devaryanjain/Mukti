@@ -1,6 +1,7 @@
 """Small synthetic smoke benchmark. No real contact details."""
 
 import statistics
+from collections import Counter
 import time
 
 import ai
@@ -36,7 +37,7 @@ def run():
         tp = sum(x == y == cls for x, y in zip(truth, labels))
         p, r = tp / max(labels.count(cls), 1), tp / truth.count(cls)
         scores.append([p, r, 2 * p * r / (p + r) if tp else 0])
-    print("Intake modes", sorted({p["mode"] for p in preds}))
+    print("Intake modes", Counter(p["mode"] for p in preds))
     print("Accuracy", statistics.mean(x == y for x, y in zip(truth, labels)))
     print(
         "Macro precision recall F1",
@@ -55,13 +56,13 @@ def run():
         [],
         [],
         [],
-        set(),
+        Counter(),
     )
     for q, title, keyword in QUESTIONS:
         start = time.perf_counter()
         reply = ai.chat(q)
         durations.append(1000 * (time.perf_counter() - start))
-        modes.add(reply["mode"])
+        modes[reply["mode"]] += 1
         docs, _ = ai.retrieve(q)
         if title:
             ranks.append(
@@ -78,7 +79,7 @@ def run():
                     for d in docs
                 )
             )
-    print("Chat modes", sorted(modes))
+    print("Chat modes", modes)
     for name, vals in [
         ("Recall@3", list(map(bool, ranks))),
         ("MRR", ranks),

@@ -79,7 +79,8 @@ function review(text,d,k){
   const r=await api('requests',{...data,text,confirmed:true})
   if(form.isConnected)show(t('Save your private tracking code','अपना गोपनीय ट्रैकिंग कोड सहेजें'),link('track',track+' →')).querySelector('output').textContent=r.status+'\n'+r.token
  })
- f.querySelector('output').textContent=[d.mode,d.summary,t('Suggested priority: ','सुझाई गई प्राथमिकता: ')+d.urgency,d.missing?.length?t('Check: ','जाँचें: ')+d.missing.join(', '):''].filter(Boolean).join('\n')
+ const checks=[...new Set([...(d.missing||[]),...(d.review||[])])]
+ f.querySelector('output').textContent=[d.mode,d.summary,t('Suggested priority: ','सुझाई गई प्राथमिकता: ')+d.urgency,checks.length?t('Check: ','जाँचें: ')+checks.join(', '):''].filter(Boolean).join('\n')
  for(const key of ['phone','location','service'])f.elements[key].value=d[key]||''
  if(k)f.elements.service.value=k
  function toggleBlood(){

@@ -136,8 +136,17 @@ function reports(){
     return `<label>${title(group)} · ${n} of ${subset.length}<progress value="${n}" max="${subset.length||1}"></progress></label>`;
   }).join('')}</section>`;
   const done = r=>r.status==='completed';
+  const responseMinutes=requests.flatMap(r=>{
+    const review=r.history.find(h=>h.status==='review');
+    const utc=s=>Date.parse(s.replace(' ','T')+'Z');
+    return review?[(utc(review.created)-utc(r.created))/60000]:[];
+  });
+  const used=new Set(requests.flatMap(r=>r.resources));
   const recent = requests.flatMap(r=>r.history.map(h=>({...h,id:r.id}))).sort((a,b)=>b.created.localeCompare(a.created)).slice(0,10);
-  return `<div class="grid">${chart('Completed by branch',requests,'location',data.branches,done)}
+  return `<section class="panel"><h2>Operational activity · demo</h2>
+    <p>Mean time to review · ${responseMinutes.length?(responseMinutes.reduce((a,b)=>a+b,0)/responseMinutes.length).toFixed(1)+' min across '+responseMinutes.length+' reviewed cases':'No reviewed cases'}</p>
+    <p>Volunteers assigned at least once · ${resources.filter(r=>r.kind==='volunteer' && used.has(r.id)).length} · Equipment currently in use · ${resources.filter(r=>r.kind!=='volunteer' && r.state==='busy').length}</p></section>
+    <div class="grid">${chart('Completed by branch',requests,'location',data.branches,done)}
     ${chart('Completed by service',requests,'service',Object.keys(services),done)}
     ${chart('Available resources',resources,'kind',['volunteer','rath','freezer'],x=>x.state==='available')}</div>
     <section class="panel"><h2>Recent activity</h2>${recent.map(h=>`<p>#${esc(h.id)} · ${title(h.status)} · <time>${esc(h.created)}</time></p>`).join('')||'No recent activity.'}</section>`;

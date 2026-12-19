@@ -1,6 +1,7 @@
 """Run with Playwright and installed Chrome. Uses isolated synthetic records."""
 
 import os, secrets, threading, time
+import sys
 from pathlib import Path
 import uvicorn
 from playwright.sync_api import sync_playwright
@@ -15,6 +16,11 @@ os.environ.update(
     MUKTI_EMBED_MODEL="",
     MUKTI_SECURE_COOKIE="0",
 )
+real = "--ai" in sys.argv
+if real:
+    from start_ai import configure
+
+    configure()
 server = uvicorn.Server(uvicorn.Config("app:app", port=8197, access_log=False))
 threading.Thread(target=server.run, daemon=True).start()
 for _ in range(100):
@@ -26,7 +32,7 @@ url = "http://127.0.0.1:8197"
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="chrome")
     page = browser.new_page(viewport={"width": 1280, "height": 850})
-    page.set_default_timeout(5000)
+    page.set_default_timeout(35000 if real else 5000)
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(url)
@@ -38,6 +44,10 @@ with sync_playwright() as p:
     page.fill("textarea", "Lalitpur mein Mukti Rath chahiye")
     page.click("dialog form button")
     page.fill("[name=phone]", "0000000000")
+    if real:
+        mode = page.locator("output").first.inner_text().splitlines()[0]
+        print(mode)
+        assert "LLM" in mode or "minilm" in mode
     page.check("[name=confirmed]")
     page.click("dialog form button")
     token = (
@@ -71,6 +81,9 @@ with sync_playwright() as p:
     page.fill("textarea", "मुक्ति रथ")
     page.click("dialog form button")
     page.locator("output").filter(has_text="services.txt").wait_for()
+    if real:
+        assert "LLM · minilm+concepts" in page.locator("output").inner_text()
+        page.screenshot(path="local/chat.png")
     assert not errors, errors
     print("Browser lifecycle passed")
     browser.close()

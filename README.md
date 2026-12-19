@@ -25,6 +25,18 @@ Open [Mukti](http://127.0.0.1:8000), [Operations](http://127.0.0.1:8000/admin) o
 
 Try “Lalitpur mein Mukti Rath chahiye”, enter 0000000000 and confirm. Save the private code. In Operations expand the case, review, verify, select Demo Rath, approve, start and complete. Track the code on the public page. Create separate staff users in Settings. Link each volunteer account to its own volunteer resource.
 
+## Start with real local AI
+
+The current workspace has verified model downloads. On a fresh Windows x64 clone first follow [MiniLM setup](docs/MINILM.md) and [Qwen setup](inference/README.md). With the basic web server stopped, run each command in its own terminal from the repository root. Wait for model startup before the third command.
+
+```powershell
+.\local\vectors\Scripts\python embeddings.py
+.\.venv\Scripts\python inference/server.py
+.\.venv\Scripts\python start_ai.py
+```
+
+Use `.\.venv\Scripts\python -X utf8 start_ai.py --evaluate` for combined metrics and `.\.venv\Scripts\python browser_test.py --ai` for a synthetic Chrome journey. The CPU demo serves one inference at a time. The model generates structured drafts and selects cited passages under tight constraints. Review every draft. See [measured limitations](EVALUATION.md).
+
 ## Configuration and verification
 
 See .env.example for optional settings. Default database is mukti.db. The default assistant uses rules and concept vectors with extractive citations. See [evaluation and model setup](EVALUATION.md) for optional local generation. No cloud credentials required.

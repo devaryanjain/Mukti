@@ -132,10 +132,22 @@ def intake(text):
                 and isinstance(obj["summary"], str)
                 and 0 < len(obj["summary"].strip()) <= 200
             ):
-                result.update(
-                    {k: obj[k] for k in ("service", "location", "urgency", "summary")},
-                    mode="LLM draft",
-                )
+                # A small local generator can contradict explicit language.
+                # Preserve grounded slots and flag disagreements for the reviewer.
+                conflicts = []
+                if len(services) == 1 and obj["service"] != services[0]:
+                    result["service"] = services[0]
+                    conflicts.append("service")
+                else:
+                    result["service"] = obj["service"]
+                if obj["location"] != result["location"]:
+                    conflicts.append("location")
+                if obj["urgency"] != urgency:
+                    conflicts.append("urgency")
+                result["mode"] = "LLM draft + checked fields"
+                result["review"] = conflicts
+                if not conflicts and obj["summary"].strip() in clean:
+                    result["summary"] = obj["summary"].strip()
         except ERRORS:
             pass
     result["missing"] = [k for k in ("location", "phone") if not result[k]]
