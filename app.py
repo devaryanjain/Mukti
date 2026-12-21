@@ -11,7 +11,7 @@ from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, Response, HTTPException, Depends
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints, Field, StrictBool, AfterValidator
@@ -189,6 +189,43 @@ def home():
 @app.get("/admin")
 def admin():
     return FileResponse(ROOT / "static/admin.html")
+
+
+PUBLIC_SERVICES = {"rath", "freezer", "rites", "blood", "plantation", "help"}
+
+
+@app.get("/services/{slug}")
+def service_page(slug: str):
+    check(slug in PUBLIC_SERVICES, "Unknown service", 404)
+    return FileResponse(ROOT / "static/service.html")
+
+
+ADMIN_PORTAL_LINKS = {
+    "rath-records": {
+        "key": "rath-records",
+        "title": "Mukti Rath Records",
+        "description": "Administrator-only Mukti Rath operational ledger and dispatch history.",
+        "url": os.getenv(
+            "MUKTI_RATH_RECORDS_URL", "https://tinyurl.com/MuktiRathRecords"
+        ),
+    },
+    "freezer-records": {
+        "key": "freezer-records",
+        "title": "Mukti Freezer Records",
+        "description": "Administrator-only Freezer preservation equipment records and history.",
+        "url": os.getenv(
+            "MUKTI_FREEZER_RECORDS_URL", "https://tinyurl.com/MuktiFreezerRecords"
+        ),
+    },
+    "dashboard": {
+        "key": "dashboard",
+        "title": "Mukti External Dashboard",
+        "description": "Administrator-only external oversight dashboard.",
+        "url": os.getenv(
+            "MUKTI_ADMIN_DASHBOARD_URL", "https://tinyurl.com/MuktiDashboard"
+        ),
+    },
+}
 
 
 app.mount("/static", StaticFiles(directory=ROOT / "static"))
@@ -394,6 +431,39 @@ def inventory(db):
         db,
         """SELECT id,name,kind,location,CASE WHEN resource_id IS NULL THEN state ELSE 'busy' END state
                     FROM resources LEFT JOIN assignments ON id=resource_id AND released=0""",
+    )
+
+
+@app.get("/api/admin/links")
+def admin_links(auth: Auth):
+    _, u = auth
+    allowed(u)
+    return {
+        "links": [
+            {
+                "key": v["key"],
+                "title": v["title"],
+                "description": v["description"],
+                "href": f"/admin/portal/{v['key']}",
+            }
+            for v in ADMIN_PORTAL_LINKS.values()
+        ]
+    }
+
+
+@app.get("/admin/portal/{key}")
+def admin_portal(key: str, auth: Auth):
+    _, u = auth
+    allowed(u)
+    entry = ADMIN_PORTAL_LINKS.get(key)
+    check(entry is not None, "Unknown admin link", 404)
+    return RedirectResponse(
+        url=entry["url"],
+        status_code=302,
+        headers={
+            "Cache-Control": "no-store",
+            "Referrer-Policy": "no-referrer",
+        },
     )
 
 

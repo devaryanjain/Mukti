@@ -316,3 +316,45 @@ def test_access_revocation(client):
         ).status_code
         == 403
     )
+
+
+def test_admin_links_and_service_pages(client):
+    c = client
+    for slug in ("rath", "freezer", "rites", "blood", "plantation", "help"):
+        assert c.get(f"/services/{slug}").status_code == 200
+    assert c.get("/services/unknown").status_code == 404
+    # Anonymous cannot view admin links or follow portal redirects.
+    assert c.get("/api/admin/links").status_code == 401
+    assert c.get("/admin/portal/rath-records", follow_redirects=False).status_code == 401
+    # Static public assets must not leak administrator-only URLs.
+    for path in ("/", "/static/site.js", "/static/admin.js"):
+        body = c.get(path).text
+        for secret_slug in (
+            "MuktiRathRecords",
+            "MuktiFreezerRecords",
+            "MuktiDashboard",
+        ):
+            assert secret_slug not in body
+    login(c)
+    # Coordinator cannot access administrator-only links.
+    assert c.post(
+        "/api/user",
+        json=dict(
+            role="coordinator",
+            username="coord",
+            password=PW,
+            location="Lalitpur",
+        ),
+    ).is_success
+    links_resp = c.get("/api/admin/links")
+    assert links_resp.status_code == 200
+    keys = [item["key"] for item in links_resp.json()["links"]]
+    assert keys == ["rath-records", "freezer-records", "dashboard"]
+    redir = c.get("/admin/portal/rath-records", follow_redirects=False)
+    assert redir.status_code == 302
+    assert redir.headers["location"] == "https://tinyurl.com/MuktiRathRecords"
+    assert redir.headers["referrer-policy"] == "no-referrer"
+    assert c.get("/admin/portal/missing", follow_redirects=False).status_code == 404
+    login(c, "coord")
+    assert c.get("/api/admin/links").status_code == 403
+    assert c.get("/admin/portal/dashboard", follow_redirects=False).status_code == 403

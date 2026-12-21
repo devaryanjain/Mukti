@@ -1,4 +1,16 @@
-# Progress · 19 December 2026
+# Progress · 21 December 2026
+
+## Frontend redesign milestone (`feature/mukti-redesign`)
+
+- Replaced basic landing layout with a full humanitarian organisation design system (`static/site.css`, `static/data.js`, `static/index.html`, `static/site.js`) using official branding (`static/images/mukti-logo.jpg`: navy, ocean blue, lavender, white, subtle magenta).
+- Built true dedicated service pages served at `/services/{slug}` (`static/service.html`, `static/service.js`) for all six services (`rath`, `freezer`, `rites`, `blood`, `plantation`, `help`), preserving existing modal flows and regression contracts.
+- Added navigation dropdown menus, mobile quick-link strip, full-width hero, floating quick actions, verification-labeled impact stats backed by `/api/impact`, interactive history timeline, honest leadership/branch placeholders, volunteer/donor/membership registrations, campaigns/activities, categorized gallery with lightbox, newspaper/media archive slots, Facebook link integration, floating multilingual AI assistant button, and multi-column footer.
+- Integrated public links (`tinyurl.com/MuktiRath`, `tinyurl.com/MuktiFreezer`) and added backend-controlled administrator-only portal routes (`GET /api/admin/links`, `GET /admin/portal/{key}`) enforcing `admin` role in `app.py` with zero URL leakage in static assets.
+- Modernized administrative dashboard (`static/admin.html`, `static/admin.css`, `static/admin.js`) with official branding, improved visual hierarchy, KPI cards, responsive styling, and admin-only external portal cards.
+- Stored visually verified local representative assets under `static/images/` (including custom `rath-concept.svg` and curated Unsplash images clearly labeled as replaceable). Note: `image-generator` returned HTTP 500 during the session.
+- Eliminated all inline `style="..."` attributes (`INLINE_STYLES: 0`) to comply strictly with `Content-Security-Policy: default-src 'self'`.
+- Verification passed: 21/21 `pytest` (including new `test_admin_links_and_service_pages`), `evaluate.py`, `public_checks.py` (1366px EN & 320px HI), `staff_checks.py` (360px), `browser_test.py` (desktop & mobile lifecycle), and isolated Playwright visual audit (`ERRORS: []`, `BAD_IMGS: []`, `OVERFLOW: False`). Updated `public_checks.py` to click `:visible` links so hidden desktop dropdown items do not intercept clicks.
+- Remaining: Restart the running `start_ai.py` server on port `8000` to serve the new `app.py` routes live; replace representative images, team placeholders, and media archive slots with officially approved Mukti assets before any field use; run `--ai` model browser check after restarting `start_ai.py`.
 
 ## Follow-up from 0050cbe
 

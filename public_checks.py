@@ -32,7 +32,7 @@ try:
         page.goto("http://127.0.0.1:8196")
 
         def click(key):
-            page.locator('a[href="#' + key + '"]').first.click()
+            page.locator('a[href="#' + key + '"]:visible').first.click()
 
         def send():
             page.click("dialog form button")

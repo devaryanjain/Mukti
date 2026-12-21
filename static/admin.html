@@ -3,21 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Operations · Mukti</title>
+  <title>Operations · Mukti Sanstha</title>
+  <meta name="theme-color" content="#071d3b">
+  <link rel="icon" href="/static/images/mukti-logo.jpg" type="image/jpeg">
   <link rel="stylesheet" href="/static/admin.css">
   <script defer src="/static/admin.js"></script>
 </head>
 <body>
-<header><a href="/">Mukti</a> Operations <span id="identity"></span></header>
+<header>
+  <a class="admin-brand" href="/">
+    <img src="/static/images/mukti-logo.jpg" alt="Mukti Sanstha logo">
+    <span>Mukti <small>Operations</small></span>
+  </a>
+  <span id="identity"></span>
+</header>
 <div id="message" role="alert"></div>
 <main id="app" aria-live="polite">Loading workspace…</main>
 <template id="signin">
   <form id="login" class="panel">
-    <small>STAFF ACCESS</small><h1>Sign in to Mukti</h1>
+    <div class="login-brand">
+      <img src="/static/images/mukti-logo.jpg" alt="Mukti Sanstha emblem">
+      <div>
+        <small>STAFF &amp; ADMIN ACCESS</small>
+        <h1>Sign in to Mukti</h1>
+      </div>
+    </div>
+    <p class="login-note">Role-scoped coordination workspace. Administrators gain access to protected external record portals after authentication.</p>
     <label>Username<input name="username" autocomplete="username" required></label>
     <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
     <button>Sign in</button>
-    <a href="/">Return to public services</a>
+    <a class="back-link" href="/">← Return to public services</a>
   </form>
 </template>
 </body>

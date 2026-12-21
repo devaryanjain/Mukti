@@ -3,39 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mukti • Community services</title>
-<meta name="theme-color" content="#071D3B">
-<meta name="description" content="Mukti Sanstha community service coordination in Lalitpur, Uttar Pradesh.">
+<title>Mukti Sanstha • Community Services</title>
+<meta name="theme-color" content="#071d3b">
+<meta name="description" content="Mukti Sanstha community service coordination prototype for Lalitpur, Mahroni and Talbehat, Uttar Pradesh.">
 <link rel="icon" href="/static/images/mukti-logo.jpg" type="image/jpeg">
 <link rel="stylesheet" href="/static/site.css">
+<script defer src="/static/data.js"></script>
 <script defer src="/static/site.js"></script>
 </head>
 <body>
-<svg class="defs" xmlns="http://www.w3.org/2000/svg">
-<symbol id="tree" viewBox="0 0 100 170"><path fill="currentColor" d="M50 5C20 5-32 134 50 134S80 5 50 5"/><path stroke="#144b45" stroke-width="4" fill="none" d="M50 168V49m0 47L27 76m23 35 24-26"/></symbol>
-<symbol id="scene" viewBox="0 0 550 390">
-<circle cx="300" cy="190" r="184" fill="#f8e7c7"/>
-<circle cx="325" cy="116" r="65" fill="#efac54"/>
-<path fill="#fffdf5" d="M117 93q4-19 25-17 18-39 47 0 27-4 30 17M354 127q15-18 31-12 30-50 57-1 19-2 21 13"/>
-<path fill="none" stroke="#20554e" stroke-width="3" d="M210 50q12-4 20 6 5-13 18-14m-9 29q7-2 12 4 4-9 12-8"/>
-<path fill="#a6c6ad" d="M52 257Q167 88 324 208 431 113 514 261Z"/>
-<path fill="#619687" d="M26 300Q167 180 305 244 457 140 528 300Z"/>
-<g fill="#fff1d4"><path d="M275 219v-36l28-18 28 18v36m30 0v-53h33v53m-28-53q10-45 23 0m-11-19v-18"/><path fill="#c4643e" d="M265 186l38-26 37 26m37-37v-19l20 6-18 5"/><path fill="#27584e" d="M297 219v-19h13v19m62 0v-26q6-12 12 0v26"/></g>
-<use href="#tree" x="392" y="76" width="104" height="214" color="#226b60"/>
-<use href="#tree" x="459" y="133" width="83" height="175" color="#87ae73"/>
-<use href="#tree" x="48" y="110" width="106" height="199" color="#347b68"/>
-<use href="#tree" x="7" y="186" width="72" height="125" color="#99b56c"/>
-<ellipse cx="272" cy="312" rx="265" ry="43" fill="#164e46"/>
-<ellipse cx="271" cy="329" rx="175" ry="12" fill="#103937"/>
-<path fill="#fffdf3" stroke="#143f40" stroke-width="4" d="M108 309V201q0-19 20-19h206q12 0 22 15l35 50 35 12q10 4 10 17v33Z"/>
-<path fill="#20665d" d="M110 274h324v20H110zM126 200h85v55h-85zm96 0h77v55h-77zm94 0h29l34 51h-63z"/>
-<path stroke="#539484" stroke-width="9" d="M135 248l30-41m72 41 30-41m7 41 17-23"/>
-<path fill="#f1a74d" d="M112 265h315v7H112zm306 13h18v10h-18z"/>
-<path stroke="#143f40" stroke-width="4" d="M317 259h19"/>
-<g fill="#fff4d9" stroke="#102f33" stroke-width="15"><circle cx="172" cy="306" r="23"/><circle cx="370" cy="306" r="23"/></g>
-<path fill="#e3a14d" d="M77 335q-46-26-39-42 19-4 39 42-7-52 9-52 19 9-9 52m397-1q-14-51 4-47 14 1-4 47 25-46 37-35 4 14-37 35"/>
-</symbol>
-</svg>
-<header></header><main id="main"></main><footer></footer>
-<dialog aria-labelledby="title"><button id="close" aria-label="Close">×</button><section id="panel"></section></dialog>
-</body></html>
+<div id="site-utility"></div>
+<header id="site-header" class="site-header"></header>
+<main id="main"></main>
+<footer id="site-footer" class="site-footer"></footer>
+<a href="#chat" class="ai-fab" id="ai-fab" aria-label="Ask Mukti AI Assistant"><span class="ai-spark" aria-hidden="true"></span><span id="ai-fab-label">Ask Mukti AI</span></a>
+<dialog id="app-dialog" aria-labelledby="title"><button id="close" aria-label="Close">×</button><section id="panel"></section></dialog>
+<dialog id="lightbox" class="lightbox-dialog" aria-labelledby="lightbox-title"><button id="lightbox-close" class="dialog-close" aria-label="Close">×</button><img id="lightbox-img" alt="" hidden><h2 id="lightbox-title"></h2><p id="lightbox-note"></p></dialog>
+</body>
+</html>
