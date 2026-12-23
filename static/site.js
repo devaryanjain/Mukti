@@ -62,9 +62,9 @@
           <a class="nav-link" href="#about">${t('About', 'परिचय')}${caret}</a>
           <div class="dropdown">
             <a href="#about"><strong>${t('Mission & Values', 'उद्देश्य और मूल्य')}</strong><span>${t('Community care principles', 'सामुदायिक सेवा के सिद्धांत')}</span></a>
-            <a href="#timeline"><strong>${t('History & Timeline', 'इतिहास और समयरेखा')}</strong><span>${t('Reported journey since 2010', '2010 से बताई गई यात्रा')}</span></a>
-            <a href="#team"><strong>${t('Founders & Team', 'संस्थापक और टीम')}</strong><span>${t('Leadership & branch roles', 'नेतृत्व और शाखा भूमिकाएँ')}</span></a>
-            <a href="#impact-section"><strong>${t('Impact & Verification', 'प्रभाव और सत्यापन')}</strong><span>${t('Live demo DB metrics', 'लाइव डेमो आँकड़े')}</span></a>
+
+
+            <a href="#impact-section"><strong>${t('Impact & Verification', 'प्रभाव और सत्यापन')}</strong><span>${t('Demo requests', 'लाइव डेमो आँकड़े')}</span></a>
           </div>
         </div>
         <div class="nav-item">
@@ -72,7 +72,7 @@
           <div class="dropdown">
             <a href="#volunteer"><strong>${t('Volunteer Registration', 'स्वयंसेवक पंजीकरण')}</strong><span>${t('Support local initiatives', 'स्थानीय सेवा में भाग लें')}</span></a>
             <a href="#donor"><strong>${t('Blood Donor Registry', 'रक्तदाता पंजीकरण')}</strong><span>${t('Coordinator-assisted matching', 'समन्वयक-सहायक मिलान')}</span></a>
-            <a href="#member"><strong>${t('Membership Interest', 'सदस्यता रुचि')}</strong><span>${t('No online payments', 'कोई ऑनलाइन भुगतान नहीं')}</span></a>
+            <a href="/static/member.html"><strong>${t('Membership', 'सदस्यता')}</strong><span>${t('No online payments', 'कोई ऑनलाइन भुगतान नहीं')}</span></a>
             <div class="dd-divider"></div>
             <a href="${C.publicApps.rath}" ${extAttrs}><strong>${t('Mukti Rath Form ↗', 'मुक्ति रथ फ़ॉर्म ↗')}</strong><span>tinyurl.com/MuktiRath</span></a>
             <a href="${C.publicApps.freezer}" ${extAttrs}><strong>${t('Mukti Freezer Form ↗', 'फ्रीज़र फ़ॉर्म ↗')}</strong><span>tinyurl.com/MuktiFreezer</span></a>
@@ -83,7 +83,7 @@
           <div class="dropdown">
             <a href="#activities"><strong>${t('Activities & Campaigns', 'गतिविधियाँ और अभियान')}</strong><span>${t('Reported community work', 'सामुदायिक कार्य झलक')}</span></a>
             <a href="#gallery"><strong>${t('Categorized Gallery', 'वर्गीकृत गैलरी')}</strong><span>${t('Representative visuals', 'प्रतीकात्मक दृश्य')}</span></a>
-            <a href="#media"><strong>${t('Press & Newspaper', 'प्रेस और समाचार पत्र')}</strong><span>${t('Media archive slots', 'मीडिया अभिलेखागार')}</span></a>
+
             <a href="#facebook"><strong>${t('Facebook Community', 'फेसबुक समुदाय')}</strong><span>${t('Official page link', 'आधिकारिक पेज लिंक')}</span></a>
           </div>
         </div>
@@ -97,7 +97,7 @@
     <div class="mobile-nav-strip" aria-label="${t('Quick links', 'त्वरित लिंक')}">
       <a href="#services">${t('Services', 'सेवाएँ')}</a>
       <a href="#about">${t('About', 'परिचय')}</a>
-      <a href="#timeline">${t('Timeline', 'समयरेखा')}</a>
+
       <a href="#involved">${t('Involved', 'जुड़ें')}</a>
       <a href="#gallery">${t('Gallery', 'गैलरी')}</a>
       <a href="#contact">${t('Contact', 'संपर्क')}</a>
@@ -115,8 +115,8 @@
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="hero-content">
         <div>
-          <span class="eyebrow light">${t('Lalitpur · Mahroni · Talbehat · Est. 10 Oct 2010 (Reported)', 'ललितपुर · महरौनी · तालबेहट · स्थापना 10 अक्टूबर 2010 (बताई गई)')}</span>
-          <h1 class="hero-title">${t('Dignified care,<br><span>for every neighbour.</span>', 'हर पड़ोसी के लिए,<br><span>सम्मानजनक सेवा।</span>')}</h1>
+<span class="eyebrow light">साथ • सेवा • सम्मान</span>
+<h1 class="hero-title">${t('For those who have no one,<br><span>we are family.</span>', 'जिनका इस दुनिया में कोई अपना नहीं,<br><span>उनके लिए हम अपने हैं।')}</h1>
           <p class="hero-lead">${t(
             'Coordinating free funeral transport, freezer preservation, blood assistance, plantation drives, and local volunteers across Mukti Sanstha communities—in Hindi, English, or Hinglish.',
             'मुक्ति संस्था के माध्यम से निःशुल्क अंतिम यात्रा वाहन, फ्रीज़र सहायता, रक्त समन्वय, वृक्षारोपण और स्थानीय स्वयंसेवक सेवा—हिंदी, अंग्रेज़ी या हिंग्लिश में।'
@@ -128,7 +128,7 @@
           </div>
           <div class="hero-note">
             <span class="badge badge-glass">${t('Student Demo · Synthetic Only', 'छात्र डेमो · काल्पनिक डेटा')}</span>
-            <span>${t('Representative imagery · Official verification pending', 'प्रतीकात्मक चित्र · आधिकारिक सत्यापन प्रतीक्षित')}</span>
+            <span>${t('Illustrative photograph', 'प्रतीकात्मक चित्र · आधिकारिक सत्यापन प्रतीक्षित')}</span>
           </div>
         </div>
         <aside class="hero-card" aria-label="${t('Mukti overview', 'मुक्ति संक्षिप्त परिचय')}">
@@ -235,159 +235,10 @@
       </div>
     </section>
 
-    <section class="section section-dark" id="impact-section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow light">${t('Impact & Transparency', 'प्रभाव और पारदर्शिता')}</span>
-            <h2>${t('Verified metrics, honest labels.', 'सत्यापित आँकड़े, स्पष्ट पहचान।')}</h2>
-          </div>
-          <p>${t(
-            'We never invent operational totals. Live demo figures come directly from the local SQLite database; organisational history figures carry explicit verification labels.',
-            'हम कोई काल्पनिक सेवा संख्या नहीं गढ़ते। लाइव डेमो आँकड़े स्थानीय SQLite डेटाबेस से आते हैं और अन्य विवरण स्पष्ट सत्यापन लेबल के साथ दिखते हैं।'
-          )}</p>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span class="badge badge-live">${t('Live Demo DB', 'लाइव डेमो डेटा')}</span>
-            <div class="stat-value" id="stat-completed">0</div>
-            <div class="stat-label">${t('Completed Requests', 'पूरे अनुरोध')}</div>
-            <p class="stat-sub">${t('Updated live from /api/impact', '/api/impact से वास्तविक गिनती')}</p>
-          </div>
-          <div class="stat-card">
-            <span class="badge badge-glass">${t('Proposed Demo', 'प्रस्तावित डेमो')}</span>
-            <div class="stat-value" id="stat-branches">3</div>
-            <div class="stat-label">${t('Coordination Branches', 'समन्वय शाखाएँ')}</div>
-            <p class="stat-sub">${t('Lalitpur · Mahroni · Talbehat', 'ललितपुर · महरौनी · तालबेहट')}</p>
-          </div>
-          <div class="stat-card">
-            <span class="badge badge-glass">${t('Prototype Scope', 'प्रोटोटाइप दायरा')}</span>
-            <div class="stat-value">6</div>
-            <div class="stat-label">${t('Community Service Pillars', 'मुख्य सेवा स्तंभ')}</div>
-            <p class="stat-sub">${t('Dedicated pages + AI intake', 'विस्तृत पृष्ठ + AI सहायता')}</p>
-          </div>
-          <div class="stat-card">
-            <span class="badge badge-demo">${t('Reported · Unverified', 'बताई गई · असत्यापित')}</span>
-            <div class="stat-value">2010</div>
-            <div class="stat-label">${t('Reported Founding Year', 'स्थापना का बताया वर्ष')}</div>
-            <p class="stat-sub">${t('10 Oct 2010 awaiting confirmation', '10 अक्टूबर 2010 · पुष्टि प्रतीक्षित')}</p>
-          </div>
-        </div>
-        <div class="impact-live-strip">
-          <p id="impact">${t('Loading branch status…', 'शाखा स्थिति लोड हो रही है…')}</p>
-          <a href="#request" class="btn btn-light btn-sm">${t('Submit a demo request', 'डेमो अनुरोध दर्ज करें')} →</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-lav" id="about">
-      <div class="container">
-        <div class="about-split">
-          <div>
-            <span class="eyebrow">${t('About Mukti Sanstha', 'मुक्ति संस्था परिचय')}</span>
-            <h2>${t('Rooted in dignity, compassion and community care.', 'सम्मान, करुणा और सामुदायिक सहयोग में निहित।')}</h2>
-            <p>${t(
-              'Mukti Sanstha is reported to have started in Lalitpur, Uttar Pradesh on 10 October 2010. Its mission is described as supporting neighbours through bereavement, blood assistance, environmental planting, and local community relief.',
-              'प्राप्त जानकारी के अनुसार मुक्ति संस्था की शुरुआत 10 अक्टूबर 2010 को ललितपुर, उत्तर प्रदेश में हुई। इसका उद्देश्य शोक सहायता, रक्त समन्वय, वृक्षारोपण और स्थानीय सामुदायिक राहत में पड़ोसियों का साथ देना बताया गया है।'
-            )}</p>
-            <p>${t(
-              'This capstone prototype honours that humanitarian ethos with transparent verification labels, private tracking codes, bilingual Hindi/English support, and human-in-the-loop coordination.',
-              'यह कैप्सटोन प्रोटोटाइप पारदर्शी सत्यापन लेबल, गोपनीय ट्रैकिंग कोड, द्विभाषी हिंदी/अंग्रेज़ी सहायता और मानव-सत्यापित समन्वय के साथ इसी मानवीय भावना को प्रस्तुत करता है।'
-            )}</p>
-            <div class="hero-actions">
-              <a href="#volunteer" class="btn">${t('Become a volunteer', 'स्वयंसेवक बनें')}</a>
-              <a href="#timeline" class="btn secondary">${t('Explore timeline', 'समयरेखा देखें')}</a>
-            </div>
-          </div>
-          <div class="values-grid">
-            <div class="value-card">
-              <span class="badge badge-ocean">${t('Principle 01', 'सिद्धांत 01')}</span>
-              <h4>${t('Dignity First', 'सम्मान सर्वोपरि')}</h4>
-              <p>${t('Respectful assistance during bereavement without unnecessary friction.', 'शोक के समय बिना किसी जटिलता के सम्मानजनक सहयोग।')}</p>
-            </div>
-            <div class="value-card">
-              <span class="badge badge-magenta">${t('Principle 02', 'सिद्धांत 02')}</span>
-              <h4>${t('Human Oversight', 'मानव निरीक्षण')}</h4>
-              <p>${t('AI drafts suggestions only; trained people verify and approve assignments.', 'AI केवल सुझाव देता है; वास्तविक स्वीकृति केवल व्यक्ति करते हैं।')}</p>
-            </div>
-            <div class="value-card">
-              <span class="badge badge-lav">${t('Principle 03', 'सिद्धांत 03')}</span>
-              <h4>${t('Privacy & Consent', 'गोपनीयता व सहमति')}</h4>
-              <p>${t('Explicit consent checkboxes and separately hashed private tracking codes.', 'स्पष्ट सहमति और अलग से सुरक्षित गोपनीय ट्रैकिंग कोड।')}</p>
-            </div>
-            <div class="value-card">
-              <span class="badge badge-live">${t('Principle 04', 'सिद्धांत 04')}</span>
-              <h4>${t('Bilingual Access', 'द्विभाषी पहुँच')}</h4>
-              <p>${t('Designed for English, Hindi, and Hinglish community communication.', 'अंग्रेज़ी, हिंदी और हिंग्लिश में सरल सामुदायिक संवाद।')}</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="timeline-box" id="timeline">
-          <div class="section-head timeline-head">
-            <div>
-              <span class="eyebrow">${t('Organisation History', 'संगठन इतिहास')}</span>
-              <h3 class="timeline-title">${t('Interactive Journey & Context Timeline', 'इंटरैक्टिव यात्रा और संदर्भ समयरेखा')}</h3>
-            </div>
-            <span class="badge badge-demo">${t('Unverified entries clearly labeled', 'असत्यापित प्रविष्टियाँ स्पष्ट रूप से चिह्नित')}</span>
-          </div>
-          <div class="timeline-nav" role="tablist" aria-label="${t('Timeline milestones', 'समयरेखा चरण')}">
-            ${C.timeline.map((m, i) => `<button type="button" class="timeline-btn" role="tab" data-timeline="${m.id}" aria-selected="${i === 0 ? 'true' : 'false'}">${esc(hi ? m.labelHi : m.labelEn)}</button>`).join('')}
-          </div>
-          <div class="timeline-panel" id="timeline-panel" role="tabpanel"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="team">
-      <div class="container">
-        <div class="section-center">
-          <span class="eyebrow">${t('Founders & Team', 'संस्थापक और टीम')}</span>
-          <h2>${t('People Behind the Coordination', 'समन्वय के पीछे समर्पित लोग')}</h2>
-          <p>${t(
-            'Official founder biographies, verified committee names, and approved portraits have not yet been supplied. Replace these honest placeholders once confirmed by Mukti Sanstha.',
-            'आधिकारिक संस्थापक परिचय, सत्यापित समिति के नाम और स्वीकृत चित्र अभी प्राप्त नहीं हुए हैं। मुक्ति संस्था की पुष्टि के बाद इन्हें बदला जा सकता है।'
-          )}</p>
-        </div>
-        <div class="team-grid">
-          <div class="team-card">
-            <div class="avatar-monogram accent" aria-hidden="true">MS</div>
-            <h3>${t('Founder Profile', 'संस्थापक परिचय')}</h3>
-            <div class="team-role">${t('Placeholder · Replaceable', 'स्थान धारक · अद्यतन योग्य')}</div>
-            <p>${t('Insert verified founder name, photograph, and guiding message upon organisational approval.', 'संस्था की स्वीकृति के बाद संस्थापक का सत्यापित नाम, चित्र और संदेश जोड़ें।')}</p>
-            <span class="badge badge-demo">${t('Awaiting Verification', 'सत्यापन प्रतीक्षित')}</span>
-          </div>
-          <div class="team-card">
-            <div class="avatar-monogram" aria-hidden="true">LP</div>
-            <h3>${t('Lalitpur Branch', 'ललितपुर शाखा')}</h3>
-            <div class="team-role">${t('Branch Coordination Team', 'शाखा समन्वय दल')}</div>
-            <p>${t('Oversees demo Mukti Rath, freezer, donor, and volunteer coordination in Lalitpur.', 'ललितपुर में मुक्ति रथ, फ्रीज़र, रक्तदाता और स्वयंसेवक समन्वय।')}</p>
-            <span class="badge badge-ocean">${t('Proposed Area', 'प्रस्तावित क्षेत्र')}</span>
-          </div>
-          <div class="team-card">
-            <div class="avatar-monogram alt" aria-hidden="true">MH</div>
-            <h3>${t('Mahroni Branch', 'महरौनी शाखा')}</h3>
-            <div class="team-role">${t('Branch Coordination Team', 'शाखा समन्वय दल')}</div>
-            <p>${t('Scoped branch operations for community requests, inventory, and registrations.', 'महरौनी क्षेत्र के अनुरोध, उपकरण और पंजीकरण संचालन।')}</p>
-            <span class="badge badge-ocean">${t('Proposed Area', 'प्रस्तावित क्षेत्र')}</span>
-          </div>
-          <div class="team-card">
-            <div class="avatar-monogram" aria-hidden="true">TB</div>
-            <h3>${t('Talbehat Branch', 'तालबेहट शाखा')}</h3>
-            <div class="team-role">${t('Branch Coordination Team', 'शाखा समन्वय दल')}</div>
-            <p>${t('Supports neighbourhood requests, plantation plots, and volunteer readiness.', 'तालबेहट में स्थानीय अनुरोध, वृक्षारोपण और स्वयंसेवक सहयोग।')}</p>
-            <span class="badge badge-ocean">${t('Proposed Area', 'प्रस्तावित क्षेत्र')}</span>
-          </div>
-        </div>
-        <div class="capstone-strip">
-          <div>
-            <strong>${t('Academic Prototype Attribution', 'शैक्षणिक प्रोटोटाइप श्रेय')}</strong>
-            <small>${t('Dev Aryan Jain · VIT Vellore · B.Tech Information Technology (2023–2027) · Software Developer (not an official Mukti officer)', 'देव आर्यन जैन · VIT वेल्लोर · B.Tech IT (2023–2027) · सॉफ्टवेयर डेवलपर (आधिकारिक पदाधिकारी नहीं)')}</small>
-          </div>
-          <span class="badge badge-lav">${t('VIT Capstone Project', 'VIT कैप्सटोन परियोजना')}</span>
-        </div>
-      </div>
-    </section>
+<section class="section" id="about"><div class="container"><h2>${t('About Mukti','मुक्ति के बारे में')}</h2>
+<p>${t('Families can ask for help with funeral transport, freezer support and blood donation coordination.','परिवार अंतिम यात्रा वाहन, फ्रीज़र और रक्तदान समन्वय के लिए सहायता माँग सकते हैं।')}</p>
+<a class="btn secondary" href="/static/community.html">${t('Organisation and updates','संस्था और समाचार')}</a>
+<div id="impact-section"><p id="impact" aria-live="polite"></p></div></div></section>
 
     <section class="section section-lav" id="involved">
       <div class="container">
@@ -419,7 +270,7 @@
             <h3>${t('Membership Registration', 'सदस्यता पंजीकरण')}</h3>
             <p>${t('Record your interest in joining Mukti Sanstha community activities. Demo contribution records are tracked offline by administrators.', 'मुक्ति संस्था की गतिविधियों से जुड़ने की रुचि दर्ज करें। ऑनलाइन भुगतान बंद है।')}</p>
             <div class="note">${t('Interest only · No online payments, fees, or bank transfers are collected.', 'केवल रुचि पंजीकरण · कोई ऑनलाइन भुगतान या शुल्क नहीं लिया जाता।')}</div>
-            <div class="involve-actions"><a href="#member" class="btn btn-accent">${t('Register interest', 'रुचि दर्ज करें')} →</a></div>
+            <div class="involve-actions"><a class="btn secondary" href="/static/member.html">${t('Apply or sign in','आवेदन या लॉग इन')}</a> <a href="#member" class="btn btn-accent">${t('Register interest', 'रुचि दर्ज करें')} →</a></div>
           </article>
         </div>
       </div>
@@ -453,46 +304,17 @@
         <div class="section-head">
           <div>
             <span class="eyebrow">${t('Categorized Gallery', 'वर्गीकृत गैलरी')}</span>
-            <h2>${t('Visual Archive (Representative Assets)', 'दृश्य अभिलेखागार (प्रतीकात्मक चित्र)')}</h2>
+            <h2>${t('Our services in pictures', 'दृश्य अभिलेखागार (प्रतीकात्मक चित्र)')}</h2>
           </div>
           <p>${t(
-            'Filter by programme category and select any frame to inspect it in full view. All stock photos and illustrations are clearly labeled and replaceable with approved Mukti photographs.',
-            'श्रेणी के अनुसार फ़िल्टर करें और बड़े दृश्य के लिए चित्र पर क्लिक करें। सभी प्रतीकात्मक चित्र आधिकारिक फ़ोटो से बदलने योग्य हैं।'
+            'Choose a picture to enlarge it. These images illustrate our services.',
+            'चित्र बड़ा करने के लिए उसे चुनें। ये तस्वीरें सेवाओं के प्रतीकात्मक उदाहरण हैं।'
           )}</p>
         </div>
         <div class="filter-bar" role="group" aria-label="${t('Filter gallery by category', 'श्रेणी के अनुसार फ़िल्टर करें')}">
           ${C.galleryCategories.map(([id, en, h], idx) => `<button type="button" class="filter-btn" data-filter="${id}" aria-pressed="${idx === 0 ? 'true' : 'false'}">${esc(hi ? h : en)}</button>`).join('')}
         </div>
         <div class="gallery-grid" id="gallery-grid"></div>
-      </div>
-    </section>
-
-    <section class="section" id="media">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${t('Newspaper & Media', 'समाचार पत्र और मीडिया')}</span>
-            <h2>${t('Press Coverage & Archive', 'प्रेस कवरेज और अभिलेखागार')}</h2>
-          </div>
-          <p>${t('No fabricated newspaper headlines or quotes are displayed. Verified scanned clippings can be placed cleanly into these archive slots.', 'कोई काल्पनिक समाचार शीर्षक नहीं दिखाया गया है। सत्यापित अख़बार कतरनें इन अभिलेख स्लॉट में जोड़ी जा सकती हैं।')}</p>
-        </div>
-        <div class="media-layout">
-          <div class="media-feature">
-            <img src="/static/images/gallery/newspaper/media-01.jpg" alt="${t('Folded newspapers archive representative photo', 'समाचार पत्र अभिलेखागार प्रतीकात्मक चित्र')}" loading="lazy">
-            <div class="media-feature-overlay">
-              <span class="badge badge-glass">${t('Press Archive · Ready', 'प्रेस अभिलेखागार · तैयार')}</span>
-              <h3>${t('Documenting community trust through verified press records.', 'सत्यापित प्रेस रिकॉर्ड से सामुदायिक विश्वास का दस्तावेज़ीकरण।')}</h3>
-              <p>${t('Representative photo (Unsplash) · Upload official Mukti clippings inside static/images/gallery/newspaper/.', 'प्रतीकात्मक चित्र (Unsplash) · आधिकारिक कतरनें static/images/gallery/newspaper/ में जोड़ें।')}</p>
-            </div>
-          </div>
-          <div class="press-list">
-            ${C.mediaSlots.map(m => `<article class="press-card">
-              <span class="badge badge-demo">${esc(hi ? m.tagHi : m.tagEn)}</span>
-              <h4>${esc(hi ? m.titleHi : m.titleEn)}</h4>
-              <p>${esc(hi ? m.descHi : m.descEn)}</p>
-            </article>`).join('')}
-          </div>
-        </div>
       </div>
     </section>
 
@@ -582,7 +404,7 @@
           <li><a href="#track">${trackLabel}</a></li>
           <li><a href="#volunteer">${t('Volunteer Registration', 'स्वयंसेवक पंजीकरण')}</a></li>
           <li><a href="#donor">${t('Blood Donor Registry', 'रक्तदाता पंजीकरण')}</a></li>
-          <li><a href="#member">${t('Membership Interest', 'सदस्यता रुचि')}</a></li>
+          <li><a href="#member">${t('Membership', 'सदस्यता')}</a></li>
           <li><a href="${C.publicApps.rath}" ${extAttrs}>${t('Mukti Rath Form ↗', 'मुक्ति रथ फ़ॉर्म ↗')}</a></li>
           <li><a href="${C.publicApps.freezer}" ${extAttrs}>${t('Mukti Freezer Form ↗', 'फ्रीज़र फ़ॉर्म ↗')}</a></li>
         </ul>
@@ -591,11 +413,11 @@
         <h4>${t('Organisation', 'संगठन')}</h4>
         <ul class="footer-links">
           <li><a href="#about">${t('About & Mission', 'परिचय और उद्देश्य')}</a></li>
-          <li><a href="#timeline">${t('History & Timeline', 'इतिहास और समयरेखा')}</a></li>
-          <li><a href="#team">${t('Founders & Team', 'संस्थापक और टीम')}</a></li>
+
+
           <li><a href="#activities">${t('Activities', 'गतिविधियाँ')}</a></li>
           <li><a href="#gallery">${t('Categorized Gallery', 'वर्गीकृत गैलरी')}</a></li>
-          <li><a href="#media">${t('Press & Media', 'प्रेस व मीडिया')}</a></li>
+
           <li><a href="#contact">${t('Contact', 'संपर्क')}</a></li>
         </ul>
       </div>
@@ -606,28 +428,6 @@
         <span>${t('Local synthetic demo · Same-origin architecture', 'स्थानीय काल्पनिक डेमो · सुरक्षित संरचना')}</span>
       </div>
     </div>`;
-
-  // Interactive Timeline rendering
-  function renderTimeline(id) {
-    const item = C.timeline.find(m => m.id === id) || C.timeline[0];
-    document.querySelectorAll('[data-timeline]').forEach(btn => {
-      btn.setAttribute('aria-selected', String(btn.dataset.timeline === item.id));
-    });
-    $('#timeline-panel').innerHTML = `
-      <div>
-        <div class="timeline-year">${esc(hi ? item.yearHi : item.yearEn)}</div>
-        <span class="badge ${item.badgeClass}">${esc(hi ? item.badgeHi : item.badgeEn)}</span>
-      </div>
-      <div>
-        <h4 class="timeline-heading">${esc(hi ? item.titleHi : item.titleEn)}</h4>
-        <p>${esc(hi ? item.bodyHi : item.bodyEn)}</p>
-      </div>`;
-  }
-  document.addEventListener('click', e => {
-    const tb = e.target.closest('[data-timeline]');
-    if (tb) renderTimeline(tb.dataset.timeline);
-  });
-  renderTimeline(C.timeline[0].id);
 
   // Categorized Gallery + Lightbox
   function renderGallery(cat) {
@@ -701,8 +501,8 @@
   api('impact').then(d => {
     locations = d.branches || [];
     addLocations(document.querySelector('dialog form'));
-    $('#stat-completed').textContent = String(d.completed ?? 0);
-    $('#stat-branches').textContent = String(locations.length);
+
+
     $('#impact').textContent = locations.map(translate).join(' · ') + ' — ' + t('Completed requests', 'पूरे अनुरोध') + ' ' + d.completed;
   }).catch(() => {
     $('#impact').textContent = t('Unavailable', 'अनुपलब्ध');
@@ -786,7 +586,7 @@
 
   const kinds = {
     volunteer: t('Volunteer Registration', 'स्वयंसेवक पंजीकरण'),
-    member: t('Membership interest · No payments', 'सदस्यता रुचि · कोई भुगतान नहीं'),
+    member: t('Membership interest · No payments', 'सदस्यता · कोई भुगतान नहीं'),
     donor: t('Donor registration', 'रक्तदाता पंजीकरण'),
   };
   let nextToken = '';
