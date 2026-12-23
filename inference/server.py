@@ -38,6 +38,13 @@ def load_model():
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path != "/mukti-ready" or self.headers.get("Origin"):
+            return self.send_error(404)
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"mukti-18081")
+
     def do_POST(self):
         if self.path != "/v1/chat/completions":
             return self.send_error(404)

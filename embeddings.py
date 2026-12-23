@@ -49,6 +49,13 @@ def embed(texts):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path != "/mukti-ready" or self.headers.get("Origin"):
+            return self.send_error(404)
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"mukti-8198")
+
     def do_POST(self):
         if self.path != "/v1/embeddings":
             return self.send_error(404)
