@@ -256,6 +256,17 @@ function dashboard() {
       "draft",
       id +
         menu("kind", "Section", data.kinds, edit.kind) +
+        menu(
+          "album",
+          "Album for Gallery entries · both must be published",
+          [
+            { id: "", label: "Standalone" },
+            ...data.posts
+              .filter((x) => x.kind === "Album" && x.id !== edit.id)
+              .map((x) => ({ id: x.id, label: x.title_en + " · " + x.status })),
+          ],
+          edit.album_id,
+        ) +
         ["en", "hi"]
           .map(
             (l) =>
@@ -358,40 +369,61 @@ async function refresh() {
     dashboard();
   } else {
     info = await api("community");
-    if (publicPage)
+    if (publicPage) {
+      const children = new Map();
+      for (const r of info.posts) {
+        if (!r.album_id) continue;
+        if (!children.has(r.album_id)) children.set(r.album_id, []);
+        children.get(r.album_id).push(r);
+      }
+      const article = (r) =>
+        '<article id="post-' +
+        r.id +
+        '"><h2>' +
+        label(r, "title") +
+        "</h2>" +
+        (JSON.parse(r.meta_json).image
+          ? '<img loading="lazy" alt="' +
+            label(r, "title") +
+            '" src="/api/photo/' +
+            r.id +
+            '">'
+          : "") +
+        "<p>" +
+        label(r, "body") +
+        "</p>" +
+        (r.kind === "Document"
+          ? '<a href="/api/document/' +
+            r.id +
+            "?language=" +
+            t("en", "hi") +
+            '">' +
+            t("Download document", "दस्तावेज़ डाउनलोड करें") +
+            "</a>"
+          : "") +
+        (children.has(r.id)
+          ? '<div class="grid">' +
+            children.get(r.id).map(article).join("") +
+            "</div>"
+          : "") +
+        "</article>";
       root.innerHTML =
         "<h1>" +
         t("Organisation and updates", "संस्था और समाचार") +
         "</h1>" +
         (info.posts
-          .map(
-            (r) =>
-              "<article><h2>" +
-              label(r, "title") +
-              "</h2>" +
-              (JSON.parse(r.meta_json).image
-                ? '<img alt="' +
-                  label(r, "title") +
-                  '" src="/api/photo/' +
-                  r.id +
-                  '">'
-                : "") +
-              "<p>" +
-              label(r, "body") +
-              "</p>" +
-              (r.kind === "Document"
-                ? '<a href="/api/document/' +
-                  r.id +
-                  "?language=" +
-                  t("en", "hi") +
-                  '">' +
-                  t("Download document", "दस्तावेज़ डाउनलोड करें") +
-                  "</a>"
-                : "") +
-              "</article>",
-          )
-          .join("") || empty);
-    else member(await api("member", { action: "me" }));
+          .filter((r) => !r.album_id)
+          .map(article)
+          .join("") ||
+          "<p>" +
+            t(
+              "There are no published updates yet.",
+              "अभी कोई समाचार प्रकाशित नहीं हुआ है।",
+            ) +
+            '</p><a href="/#services">' +
+            t("Explore services", "सेवाएँ देखें") +
+            "</a>");
+    } else member(await api("member", { action: "me" }));
   }
 }
 root.addEventListener("input", (ev) => {

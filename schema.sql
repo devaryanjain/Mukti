@@ -190,3 +190,14 @@ CREATE TABLE IF NOT EXISTS member_history(id INTEGER PRIMARY KEY, member INTEGER
 CREATE TABLE IF NOT EXISTS renewal_queue(member INTEGER PRIMARY KEY REFERENCES members);
 CREATE UNIQUE INDEX IF NOT EXISTS import_reference ON import_rows(service,external_ref) WHERE external_ref <> '';
 INSERT OR IGNORE INTO member_categories(slug,name_en,name_hi) VALUES('general','General','सामान्य');
+CREATE TABLE IF NOT EXISTS album_entries(
+ entry_id INTEGER PRIMARY KEY REFERENCES cms_content,
+ album_id INTEGER NOT NULL REFERENCES cms_content,
+ CHECK(entry_id<>album_id)
+);
+CREATE VIEW IF NOT EXISTS public_posts AS
+ SELECT c.*,a.album_id FROM cms_content c
+ LEFT JOIN album_entries a ON a.entry_id=c.id
+ LEFT JOIN cms_content parent ON parent.id=a.album_id
+ WHERE c.status='published' AND (a.album_id IS NULL OR
+  (parent.status='published' AND parent.kind='Album'));

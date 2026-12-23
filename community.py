@@ -162,9 +162,7 @@ def install(app, Auth, connection, password, digest, rows, audit):
             return dict(
                 posts=rows(
                     db,
-                    "select "
-                    + PUBLIC
-                    + " from cms_content where status='published' order by id desc",
+                    "select " + PUBLIC + ",album_id from public_posts order by id desc",
                 ),
                 categories=rows(db, CATS),
                 branches=[r[0] for r in db.execute("select name from branches")],
@@ -174,7 +172,7 @@ def install(app, Auth, connection, password, digest, rows, audit):
     def photo(i: int):
         with connection() as db:
             r = db.execute(
-                "select jpeg from attachments join cms_content c on json_extract(c.meta_json,'$.image')=attachments.id where c.id=? and status='published'",
+                "select jpeg from attachments join public_posts c on json_extract(c.meta_json,'$.image')=attachments.id where c.id=?",
                 (i,),
             ).fetchone()
             need(r, "Unavailable", 404)
@@ -361,7 +359,12 @@ def install(app, Auth, connection, password, digest, rows, audit):
         need(u["role"] == "admin", "Administrator only", 403)
         return dict(
             kinds=KINDS,
-            posts=rows(db, "select " + PUBLIC + ",status,updated_by from cms_content"),
+            posts=rows(
+                db,
+                "select "
+                + PUBLIC
+                + ",status,updated_by,(select album_id from album_entries where entry_id=cms_content.id) album_id from cms_content",
+            ),
             categories=rows(db, CATS),
             members=rows(
                 db,
@@ -423,6 +426,24 @@ def install(app, Auth, connection, password, digest, rows, audit):
                 "select meta_json from cms_content where id=?", (i,)
             ).fetchone()
             pic = image(db, b) or (json.loads(old[0]).get("image") if old else None)
+            album = number(b, "album") if b.get("album") else None
+            if album:
+                need(
+                    kind == "Gallery"
+                    and album != i
+                    and db.execute(
+                        "select 1 from cms_content where kind='Album' and id=?",
+                        (album,),
+                    ).fetchone(),
+                    "Choose an album only for Gallery entries",
+                )
+            if i and kind != "Album":
+                need(
+                    not db.execute(
+                        "select 1 from album_entries where album_id=?", (i,)
+                    ).fetchone(),
+                    "Move album entries first",
+                )
             args = (
                 kind,
                 field(b, "title_en"),
@@ -444,6 +465,12 @@ def install(app, Auth, connection, password, digest, rows, audit):
                     "insert into cms_content(kind,title_en,title_hi,body_en,body_hi,meta_json,updated_by,slug) values(?,?,?,?,?,?,?,?)",
                     (*args, secrets.token_hex(12)),
                 ).lastrowid
+            db.execute("delete from album_entries where entry_id=?", (i,))
+            if album:
+                db.execute(
+                    "insert into album_entries(entry_id,album_id) values(?,?)",
+                    (i, album),
+                )
         elif a in ("published", "archived", "unpublish"):
             need(
                 db.execute(

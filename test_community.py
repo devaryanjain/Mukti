@@ -240,3 +240,27 @@ def test_sheet_safety():
         parse_table_bytes("a.csv", b"x," * 70)
     with pytest.raises(ValueError):
         parse_table_bytes("a.csv", b"x\n" * 502)
+
+
+def test_album_visibility(client):
+    login(client)
+
+    def save(action, **kw):
+        r = client.post("/api/manage", json=dict(action=action, **kw))
+        assert r.is_success, r.text
+
+    title = dict(title_en="Sample", title_hi="नमूना", body_en="Demo", body_hi="डेमो")
+    save("draft", kind="Album", **title)
+    buf = io.BytesIO()
+    Image.new("RGB", (10, 10)).save(buf, "PNG")
+    save("draft", kind="Gallery", album="1", file=encoded(buf.getvalue()), **title)
+    save("published", id="2")
+    assert client.get("/api/photo/2").status_code == 404
+    assert not client.get("/api/community").json()["posts"]
+    save("published", id="1")
+    assert client.get("/api/photo/2").is_success
+    assert client.get("/api/community").json()["posts"][0]["album_id"] == 1
+    assert client.get("/api/manage").json()["posts"][1]["album_id"] == 1
+    save("archived", id="1")
+    assert client.get("/api/photo/2").status_code == 404
+    assert not client.get("/api/community").json()["posts"]

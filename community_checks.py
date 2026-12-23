@@ -37,8 +37,10 @@ try:
         )
         page.goto(base)
 
+        width = int(os.getenv("MUKTI_TEST_WIDTH", "0"))
+
         def capture(key):
-            for w in (320, 375, 768, 1366, 1440):
+            for w in [width] if width else [320, 375, 768, 1366, 1440]:
                 page.set_viewport_size(dict(width=w, height=850))
                 page.wait_for_timeout(120)
                 page.screenshot(path=out / f"{key}-{w}.png")
@@ -80,9 +82,14 @@ try:
         assert token and token.text.startswith(base + "/api/verify/")
         assert page.request.get(token.text).json() == {"valid": True}
         capture("card")
+        with page.expect_download() as download:
+            click("save")
+        assert "<svg" in download.value.path().read_text(encoding="utf8")
+        click("renew")
+        expect(page.locator("body")).to_contain_text("Renewal requested")
         page.fill("[name=amount]", "100")
         page.set_input_files(
-            "form[data-action=pay] [type=file]", str(out / "hi-320.png")
+            "form[data-action=pay] [type=file]", str(out / f"hi-{width or 320}.png")
         )
         page.locator("[data-action=pay] button").click()
         expect(page.locator("body")).to_contain_text("DEMO-")
@@ -92,6 +99,13 @@ try:
         assert page.request.get(base + "/api/proof/1").ok
         click("completed")
         expect(page.locator("#rows")).to_contain_text("completed")
+        page.goto(base + "/static/member.html")
+        with page.expect_download() as receipt:
+            click("receipt")
+        assert "DEMO ONLY" in receipt.value.path().read_text(encoding="utf8")
+        page.goto(base + "/static/manage.html")
+        click("extend")
+        expect(page.locator("[data-action=extend]")).to_have_count(0)
         page.click("[data-id=imports]")
         page.set_input_files(
             'form[data-action="preview"] [type=file]',
