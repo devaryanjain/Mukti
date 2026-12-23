@@ -14,9 +14,9 @@ db = out / (secrets.token_hex(8) + ".db")
 os.environ.update(
     MUKTI_DB=str(db), MUKTI_ADMIN_PASSWORD=pw, MUKTI_EMBED_MODEL="", MUKTI_LLM_MODEL=""
 )
-server = uvicorn.Server(uvicorn.Config("app:app", port=8195, access_log=False))
+server = uvicorn.Server(uvicorn.Config("app:app", port=8194, access_log=False))
 threading.Thread(target=server.run, daemon=True).start()
-base = "http://127.0.0.1:8195"
+base = "http://127.0.0.1:8194"
 try:
     for _ in range(100):
         if server.started:
@@ -81,10 +81,15 @@ try:
         assert page.request.get(token.text).json() == {"valid": True}
         capture("card")
         page.fill("[name=amount]", "100")
+        page.set_input_files(
+            "form[data-action=pay] [type=file]", str(out / "hi-320.png")
+        )
         page.locator("[data-action=pay] button").click()
         expect(page.locator("body")).to_contain_text("DEMO-")
         page.goto(base + "/static/manage.html")
         page.click("[data-id=payments]")
+        expect(page.locator("#rows a")).to_have_text("Private proof")
+        assert page.request.get(base + "/api/proof/1").ok
         click("completed")
         expect(page.locator("#rows")).to_contain_text("completed")
         page.click("[data-id=imports]")
@@ -107,6 +112,25 @@ try:
         click("suspend")
         page.wait_for_selector("[data-action=resume]")
         assert page.request.get(token.text).json() == {"valid": False}
+        page.click("[data-id=posts]")
+        page.select_option("[name=kind]", "Document")
+        for key, value in {
+            "title_en": "Sample note",
+            "title_hi": "उदाहरण",
+            "body_en": "Review me",
+            "body_hi": "समीक्षा करें",
+        }.items():
+            page.fill("[name=" + key + "]", value)
+        page.click("[data-action=draft] button")
+        expect(page.locator("#rows")).to_contain_text("Sample note")
+        assert not page.request.get(base + "/api/community").json()["posts"]
+        click("published")
+        page.wait_for_selector("[data-action=unpublish]")
+        page.goto(base + "/static/community.html")
+        expect(page.locator("article")).to_contain_text("Review me")
+        assert (
+            "समीक्षा करें" in page.request.get(base + "/api/document/1?language=hi").text()
+        )
         assert not errors, errors
         browser.close()
     print("Community checks passed")

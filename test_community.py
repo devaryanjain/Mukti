@@ -131,3 +131,112 @@ def test_donor_withdrawal(client):
     ).is_success
     assert not c.get("/api/dashboard").json()["registrations"]
     assert c.post("/api/donor", json=dict(id=1, available=True)).status_code == 400
+
+
+def test_upgrade_keeps_original_tables():
+    import sqlite3
+    from pathlib import Path
+
+    baseline = """
+    CREATE TABLE branches(name TEXT PRIMARY KEY COLLATE NOCASE);
+    CREATE TABLE registrations(id INTEGER PRIMARY KEY,kind TEXT,name TEXT,phone TEXT,location TEXT REFERENCES branches,blood_group TEXT,verified INTEGER DEFAULT 0,created TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(kind,phone));
+    """
+    new = Path("schema.sql").read_text(encoding="utf8")
+    with sqlite3.connect(":memory:") as db:
+        db.execute("PRAGMA foreign_keys=ON")
+        db.executescript(baseline)
+        db.execute("INSERT INTO branches VALUES('Synthetic')")
+        db.execute(
+            "INSERT INTO registrations(kind,name,location) VALUES('donor','Test','Synthetic')"
+        )
+        for _ in range(2):
+            db.executescript(new)
+        assert db.execute("SELECT name FROM registrations").fetchone() == ("Test",)
+        assert db.execute("SELECT count(*) FROM member_categories").fetchone() == (1,)
+        assert not list(db.execute("PRAGMA foreign_key_check"))
+
+
+def test_admin_only_and_proofs(client):
+    c = client
+    login(c)
+    pw = "test-only-password"
+    assert c.post(
+        "/api/user",
+        json=dict(
+            username="localstaff", role="coordinator", password=pw, location="Lalitpur"
+        ),
+    ).is_success
+    buf = io.BytesIO()
+    Image.new("RGB", (50, 50)).save(buf, "PNG")
+
+    def member(action, **kw):
+        return c.post("/api/member", json=dict(action=action, **kw))
+
+    assert member(
+        "apply",
+        phone="0000000000",
+        password=pw,
+        category="1",
+        branch="Mahroni",
+        name="Test",
+        consent="yes",
+    ).is_success
+    assert c.post(
+        "/api/manage", json=dict(action="approve", id="1", reason="Test")
+    ).is_success
+    assert member(
+        "pay", amount="100", period="once", file=encoded(buf.getvalue())
+    ).is_success
+    assert c.get("/api/proof/1").headers["content-type"] == "image/jpeg"
+    assert c.get("/api/photo/1").status_code == 404
+    login(c, "localstaff")
+    for path in (
+        "manage",
+        "proof/1",
+        "preview/1",
+        "export/payments/xlsx",
+        "export/imports/csv",
+    ):
+        assert c.get("/api/" + path).status_code == 403
+    assert (
+        c.post(
+            "/api/manage", json=dict(action="completed", reason="Demo", id="1")
+        ).status_code
+        == 403
+    )
+    assert member("me").json()["payments"][0]["status"] == "pending"
+
+
+def test_sheet_adapter_never_writes():
+    from unittest.mock import MagicMock
+    import pytest
+    from sheets_reader import synthetic_sheet_csv
+
+    client = MagicMock()
+    with pytest.raises(PermissionError):
+        synthetic_sheet_csv(client, "fictional")
+    assert not client.mock_calls
+    values = client.spreadsheets.return_value.values.return_value
+    values.get.return_value.execute.return_value = {
+        "values": [
+            ["service", "location", "external_ref"],
+            ["rath", "Lalitpur", "demo"],
+        ]
+    }
+    assert b"rath,Lalitpur,demo" in synthetic_sheet_csv(
+        client, "fictional", authorized_synthetic=True
+    )
+    assert values.get.call_count == 1
+    assert not values.update.called
+
+
+def test_sheet_safety():
+    import pytest
+    from xlsx_io import _safe_cell
+
+    for text in ["=1", "+1", "-1", "@demo", "  =2", "＝1", "\t1"]:
+        assert _safe_cell(text).startswith("'")
+    with pytest.raises(ValueError):
+        parse_table_bytes("a.csv", b"x," * 70)
+    with pytest.raises(ValueError):
+        parse_table_bytes("a.csv", b"x\n" * 502)

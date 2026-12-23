@@ -8,6 +8,7 @@ import csv
 import io
 import re
 import zipfile
+import unicodedata
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape
 
@@ -16,7 +17,8 @@ _NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 
 def _safe_cell(value) -> str:
     s = "" if value is None else str(value)
-    if re.match(r"^\s*[=+\-@]", s):
+    normalized = unicodedata.normalize("NFKC", s).lstrip("\ufeff\u200b")
+    if re.match(r"^\s*[=+\-@]", normalized) or s.startswith(("\t", "\r", "\n")):
         return "'" + s
     return s
 
@@ -102,35 +104,52 @@ def write_xlsx_bytes(
 
 
 def _col_index(ref: str) -> int:
-    m = re.match(r"([A-Z]+)", ref.upper())
+    m = re.fullmatch(r"([A-Z]{1,3})[1-9][0-9]{0,6}", ref.upper())
     if not m:
-        return 0
+        raise ValueError("Invalid cell address")
     idx = 0
     for ch in m.group(1):
         idx = idx * 26 + (ord(ch) - 64)
     return idx - 1
 
 
+def _xml(zf, filename):
+    data = zf.read(filename)
+    if b"\0" in data or b"<!DOCTYPE" in data or b"<!ENTITY" in data:
+        raise ValueError("Unsupported XML")
+    return ET.fromstring(data)
+
+
 def parse_table_bytes(filename: str, data: bytes) -> tuple[list[str], list[list[str]]]:
     """Parse CSV or XLSX bytes into (headers, rows). Rejects unsafe/oversized archives."""
+    if len(data) > 1_000_000:
+        raise ValueError("File too large")
     ext = filename.lower().rsplit(".", 1)[-1] if "." in filename else ""
     if ext == "csv":
         text = data.decode("utf-8-sig", errors="strict")
-        reader = csv.reader(io.StringIO(text))
-        parsed = [[c.strip() for c in r] for r in reader if any(c.strip() for c in r)]
+        reader = csv.reader(io.StringIO(text), strict=True)
+        parsed = []
+        for row in reader:
+            if len(row) > 64 or len(parsed) > 500:
+                raise ValueError("Table too large")
+            if any(c.strip() for c in row):
+                parsed.append([c.strip() for c in row])
         if not parsed:
             return [], []
         return parsed[0], parsed[1:]
     if ext == "xlsx":
-        if len(data) > 5_000_000:
+        if len(data) > 1_000_000:
             raise ValueError("Workbook too large")
         with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+            names = zf.namelist()
+            if len(names) > 256 or len(names) != len(set(names)):
+                raise ValueError("Invalid worksheet archive")
             # Guard against zip bombs
             if sum(i.file_size for i in zf.infolist()) > 4_000_000:
                 raise ValueError("Uncompressed workbook exceeds safety limit")
             shared: list[str] = []
             if "xl/sharedStrings.xml" in zf.namelist():
-                root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+                root = _xml(zf, "xl/sharedStrings.xml")
                 for si in root.findall(f"{{{_NS_MAIN}}}si"):
                     parts = [t.text or "" for t in si.iter(f"{{{_NS_MAIN}}}t")]
                     shared.append("".join(parts))
@@ -144,7 +163,7 @@ def parse_table_bytes(filename: str, data: bytes) -> tuple[list[str], list[list[
             )
             if not sheet_name:
                 raise ValueError("No worksheet found in workbook")
-            sroot = ET.fromstring(zf.read(sheet_name))
+            sroot = _xml(zf, sheet_name)
             rows_out: list[list[str]] = []
             for row_el in sroot.iter(f"{{{_NS_MAIN}}}row"):
                 cells: dict[int, str] = {}

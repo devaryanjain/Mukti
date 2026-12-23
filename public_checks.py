@@ -42,7 +42,8 @@ try:
                 "document.documentElement.scrollWidth<=innerWidth && (!document.querySelector('dialog').open || document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth)"
             )
 
-        for hi, width in enumerate([1366, 320]):
+        custom = int(os.getenv("MUKTI_TEST_WIDTH", "0"))
+        for hi, width in enumerate([custom, custom] if custom else [1366, 320]):
             page.set_viewport_size(dict(width=width, height=760))
             if hi:
                 page.click("#lang")

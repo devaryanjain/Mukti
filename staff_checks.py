@@ -53,7 +53,9 @@ def submit(selector):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="chrome")
-    page = browser.new_page(viewport={"width": 360, "height": 800})
+    page = browser.new_page(
+        viewport={"width": int(os.getenv("MUKTI_TEST_WIDTH", "360")), "height": 800}
+    )
     page.set_default_timeout(7000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -124,6 +126,8 @@ with sync_playwright() as p:
     tab("Reports")
     assert page.locator("progress").count() > 0
     page.screenshot(path="local/staff-mobile.png")
+    if os.getenv("MUKTI_TEST_WIDTH"):
+        page.screenshot(path=f"local/phase3/staff-{page.viewport_size['width']}.png")
     logout()
     login("coordinator")
     expect(page.locator("details")).to_have_count(1)

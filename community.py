@@ -1,3 +1,4 @@
+import hashlib
 import base64, io, json, re, secrets, sqlite3, time
 from datetime import date, timedelta
 from fastapi import Request, Response, HTTPException
@@ -7,7 +8,7 @@ import xlsx_io
 
 KINDS = "Introduction Mission Vision Founder Committee Branch Contact Service Milestone Activity Campaign Album Gallery Newspaper Announcement FAQ Impact Document".split()
 PUBLIC = "id,kind,title_en,title_hi,body_en,body_hi,meta_json"
-MEMBER = "id,member_code,full_name,phone,branch,category_id,status,valid_from,valid_until,staff_note"
+MEMBER = "id,member_code,full_name,phone,branch,category_id,case when status='active' and valid_until<date('now') then 'expired' else status end status,valid_from,valid_until,staff_note"
 PAY = "id,member_id,amount,period_label,txn_ref,status,note,receipt_media_id,created_at"
 CATS = "select id,name_en,name_hi,annual_fee from member_categories where active=1"
 
@@ -50,6 +51,19 @@ def image(db, b):
     ).lastrowid
 
 
+def proof_upload(db, b, i):
+    attachment = image(db, b)
+    if attachment is None:
+        return None
+    jpeg = db.execute(
+        "select jpeg from attachments where id=?", (attachment,)
+    ).fetchone()[0]
+    return db.execute(
+        "insert into cms_media(filename,stored_name,mime_type,size_bytes,sha256,owner_kind,owner_id) values('proof.jpg',?,'image/jpeg',?,?,'proof',?)",
+        (f"blob-{attachment}", len(jpeg), hashlib.sha256(jpeg).hexdigest(), i),
+    ).lastrowid
+
+
 def payment(db, b, i, offline=False):
     period = field(b, "period")
     need(period in ("monthly", "annual", "once"))
@@ -69,7 +83,7 @@ def payment(db, b, i, offline=False):
             number(b, "amount"),
             period,
             ref.upper(),
-            image(db, b),
+            proof_upload(db, b, i),
             "Offline demo" if offline else "Demo",
         ),
     )
@@ -166,12 +180,23 @@ def install(app, Auth, connection, password, digest, rows, audit):
             need(r, "Unavailable", 404)
             return Response(r[0], media_type="image/jpeg")
 
+    @app.get("/api/preview/{i}")
+    def preview(i: int, auth: Auth):
+        db, u = auth
+        need(u["role"] == "admin", "Administrator only", 403)
+        row = db.execute(
+            "select jpeg from attachments join cms_content c on json_extract(c.meta_json,'$.image')=attachments.id where c.id=?",
+            (i,),
+        ).fetchone()
+        need(row, "Unavailable", 404)
+        return Response(row[0], media_type="image/jpeg")
+
     @app.get("/api/proof/{i}")
     def proof(i: int, auth: Auth):
         db, u = auth
         need(u["role"] == "admin", "Administrator only", 403)
         r = db.execute(
-            "select jpeg from attachments join member_payments p on p.receipt_media_id=attachments.id where p.id=?",
+            "select jpeg from attachments a join cms_media m on m.stored_name='blob-'||a.id join member_payments p on p.receipt_media_id=m.id and p.member_id=m.owner_id where m.owner_kind='proof' and p.id=?",
             (i,),
         ).fetchone()
         need(r, "Unavailable", 404)
@@ -194,6 +219,10 @@ def install(app, Auth, connection, password, digest, rows, audit):
         with connection() as db:
             db.execute("begin immediate")
             a = field(b, "action")
+            need(
+                a
+                in ("apply", "login", "me", "logout", "renew", "profile", "pay", "card")
+            )
             if a in ("apply", "login"):
                 phone = field(b, "phone")
                 pw = field(b, "password", 128)
@@ -264,9 +293,19 @@ def install(app, Auth, connection, password, digest, rows, audit):
                 db.execute(
                     "update members set full_name=? where id=?", (field(b, "name"), i)
                 )
+                db.execute(
+                    "insert into member_history(member,event) values(?,'Profile updated')",
+                    (i,),
+                )
             if a == "renew":
                 need(status in ("active", "expired"))
-                db.execute("insert or ignore into renewal_queue values(?)", (i,))
+                if db.execute(
+                    "insert or ignore into renewal_queue values(?)", (i,)
+                ).rowcount:
+                    db.execute(
+                        "insert into member_history(member,event) values(?,'Renewal requested')",
+                        (i,),
+                    )
             if a == "pay":
                 need(status in ("active", "expired"))
                 payment(db, b, i)
@@ -297,6 +336,23 @@ def install(app, Auth, connection, password, digest, rows, audit):
                         "select 1 from renewal_queue where member=?", (i,)
                     ).fetchone()
                 ),
+            )
+
+    @app.get("/api/document/{i}")
+    def document(i: int, language: str = "en"):
+        need(language in ("hi", "en"))
+        with connection() as db:
+            row = db.execute(
+                "select * from cms_content where id=? and kind='Document' and status='published'",
+                (i,),
+            ).fetchone()
+            need(row, "Unavailable", 404)
+            return Response(
+                row["title_" + language] + "\n\n" + row["body_" + language],
+                media_type="text/plain",
+                headers={
+                    "Content-Disposition": f"attachment; filename=mukti-{i}-{language}.txt"
+                },
             )
 
     @app.get("/api/manage")
@@ -455,5 +511,10 @@ def install(app, Auth, connection, password, digest, rows, audit):
             )
         else:
             need(False)
+        if a == "suspend":
+            db.execute(
+                "update members set card_token_hash=? where id=?",
+                (secrets.token_hex(32), i),
+            )
         audit(db, u, a, i)
         return {"ok": True}
