@@ -16,8 +16,8 @@
   const svgIcon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
   const extAttrs = 'target="_blank" rel="noopener noreferrer"';
   const demo = t(
-    'Student capstone demo · Use fictional details only. No live dispatch or real payments.',
-    'छात्र कैप्सटोन डेमो · केवल काल्पनिक विवरण दर्ज करें। वास्तविक सेवा या भुगतान उपलब्ध नहीं है।'
+    'Local demo · Use fictional details only. No live dispatch or real payments.',
+    'स्थानीय डेमो · केवल काल्पनिक विवरण दर्ज करें। वास्तविक सेवा या भुगतान उपलब्ध नहीं है।'
   );
 
   document.documentElement.lang = hi ? 'hi' : 'en';
@@ -99,7 +99,7 @@
           <aside class="service-sidebar">
             <span class="eyebrow">${t('Quick Actions', 'त्वरित विकल्प')}</span>
             <h3>${esc(hi ? service.hi : service.en)}</h3>
-            <p class="service-sidebar-copy">${t('Submit a synthetic demo request, ask the multilingual AI assistant, or track an existing private code.', 'डेमो अनुरोध दर्ज करें, AI सहायक से पूछें या गोपनीय कोड से स्थिति देखें।')}</p>
+            <p class="service-sidebar-copy">${t('Submit a demo request, ask the multilingual AI assistant, or track an existing private code.', 'डेमो अनुरोध दर्ज करें, AI सहायक से पूछें या गोपनीय कोड से स्थिति देखें।')}</p>
             <a href="#request/${slug}" class="btn">${t('Start demo request', 'डेमो अनुरोध शुरू करें')} →</a>
             ${service.externalUrl ? `<a href="${service.externalUrl}" ${extAttrs} class="btn btn-accent">${esc(hi ? service.externalLabelHi : service.externalLabelEn)} ↗</a>` : ''}
             <a href="#track" class="btn secondary">${t('Track existing request', 'स्थिति देखें')}</a>
@@ -148,7 +148,7 @@
     <div class="footer-top-bar">
       <div>
         <strong>${t('Staff & Operations', 'स्टाफ और संचालन')}</strong>
-        <span>${t('Manage branch workflows and verified admin portals.', 'शाखा कार्यप्रणाली और सुरक्षित व्यवस्थापक पोर्टल।')}</span>
+        <span>${t('For authorised staff.', 'केवल अधिकृत कर्मचारियों के लिए।')}</span>
       </div>
       <a href="/admin" class="btn btn-light">${t('Staff sign in', 'स्टाफ लॉगिन')} →</a>
     </div>

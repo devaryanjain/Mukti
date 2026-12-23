@@ -245,7 +245,7 @@
         <div class="section-center">
           <span class="eyebrow">${t('Get Involved', 'सहभागिता')}</span>
           <h2>${t('Stand With Your Community', 'अपने समुदाय के साथ खड़े हों')}</h2>
-          <p>${t('Register your interest in volunteering, voluntary blood donation, or organisational membership using the live demo database.', 'लाइव डेमो डेटाबेस के माध्यम से स्वयंसेवा, स्वैच्छिक रक्तदान या सदस्यता में रुचि दर्ज करें।')}</p>
+          <p>${t('Offer your time, register as a blood donor or apply for membership.', 'स्वयंसेवा करें, रक्तदाता बनें या सदस्यता के लिए आवेदन करें।')}</p>
         </div>
         <div class="involve-grid">
           <article class="involve-card">
@@ -362,7 +362,7 @@
             <small>${t('Lalitpur • Uttar Pradesh', 'ललितपुर • उत्तर प्रदेश')}</small>
           </div>
         </div>
-        <p>${t('A local bilingual capstone prototype for humanitarian coordination. Fictional records only. No real dispatch or payment processing.', 'मानवीय सेवा समन्वय हेतु एक स्थानीय द्विभाषी कैप्सटोन प्रोटोटाइप। केवल काल्पनिक डेटा। वास्तविक प्रेषण या भुगतान नहीं।')}</p>
+        <p>${demo}</p>
         <a href="${C.facebookUrl}" ${extAttrs} class="btn btn-ghost-light btn-sm footer-fb-btn">Facebook ↗</a>
       </div>
       <div>
