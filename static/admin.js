@@ -51,7 +51,7 @@ async function refresh() {
     }
   }
   const { username, role, location } = data.user;
-  $('#identity').innerHTML = `${esc(username)} · ${title(role)} ${esc(location)} <button data-action="logout">Sign out</button>`;
+  $('#identity').innerHTML = `${esc(username)} · ${title(role)} ${esc(location)} ${role==="admin"?'<a href="/static/manage.html">Community management</a>':''} <button data-action="logout">Sign out</button>`;
   render();
 }
 function renderAdminPortals() {

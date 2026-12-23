@@ -7,3 +7,6 @@
 !static/**
 !knowledge/
 !knowledge/**
+!community.py
+!xlsx_io.py
+!qr_svg.py

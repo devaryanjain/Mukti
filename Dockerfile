@@ -2,7 +2,7 @@ FROM python:3.14-slim
 WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home mukti && mkdir /data && chown mukti /data
-COPY app.py ai.py schema.sql ./
+COPY community.py xlsx_io.py qr_svg.py app.py ai.py schema.sql ./
 COPY static static
 COPY knowledge knowledge
 USER mukti

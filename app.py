@@ -77,7 +77,7 @@ def connection():
 @asynccontextmanager
 async def lifespan(app):
     with connection() as db:
-        db.executescript((ROOT / "schema.sql").read_text())
+        db.executescript((ROOT / "schema.sql").read_text(encoding="utf8"))
         if not db.execute("SELECT 1 FROM users").fetchone():
             pw = os.getenv("MUKTI_ADMIN_PASSWORD", "")
             if len(pw) < 12:
@@ -121,8 +121,8 @@ async def guard(req: Request, call_next):
             return JSONResponse({"detail": "Same-origin JSON required"}, 403)
         if (
             not req.headers.get("content-length", "").isdigit()
-            or len(req.headers["content-length"]) > 5
-            or int(req.headers["content-length"]) > 32768
+            or len(req.headers["content-length"]) > 7
+            or int(req.headers["content-length"]) > (1500000 if req.url.path in ("/api/manage","/api/member") else 32768)
         ):
             return JSONResponse({"detail": "Invalid body size"}, 413)
         bucket = hits[
@@ -244,7 +244,9 @@ def intake(body: Message):
 
 @app.post("/api/chat")
 def chat(body: Message):
-    return ai.chat(body.text)
+    with connection() as db:
+        answer = community.published_answer(db,body.text)
+    return answer or ai.chat(body.text)
 
 
 def branches(db):
@@ -838,3 +840,10 @@ def visit(b: Visit, auth: Auth):
     )
     audit(db, u, "maintenance", b.id)
     return {"ok": True}
+import community
+community.install(app, Auth, connection, password, digest, rows, audit)
+
+@app.get("/mukti-ready")
+def launcher_ready():
+    health()
+    return Response("mukti-8000")

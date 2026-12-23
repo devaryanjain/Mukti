@@ -12,7 +12,7 @@ def test_runtime_payload():
     image = (root / "Dockerfile").read_text()
     assert "USER mukti" in image and "/health" in image
     assert (root / ".dockerignore").read_text().splitlines()[0] == "*"
-    payload = ["app.py", "ai.py", "schema.sql", "requirements.txt"]
+    payload = ["community.py", "qr_svg.py", "xlsx_io.py", "app.py", "ai.py", "schema.sql", "requirements.txt"]
     for folder in ("static", "knowledge"):
         assert f"COPY {folder} {folder}" in image
         payload.extend(
