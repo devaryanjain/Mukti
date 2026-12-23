@@ -1,5 +1,18 @@
 # AI evaluation and setup
 
+## 23 December 2026 · local regression replay
+
+These are synthetic development regressions. No unseen holdout or independent human assessment was available. verify_models.py confirmed Qwen, 384-dimensional MiniLM embeddings and citation behavior on document creation, replacement and removal.
+
+| Run | Intake correct | Macro F1 | Recall@3 | MRR | Mean chat ms |
+|---|---:|---:|---:|---:|---:|
+| evaluate.py rules | 7/8 | .8889 | .8333 | .8333 | 2.0771 |
+| start_ai.py --evaluate | 7/8 | .8889 | 1 | 1 | 3461.5521 |
+| study.py --embeddings-only | 18/18 | 1 | 1 | 1 | 20.27 |
+| study.py combined | 17/18 | .9429 | 1 | 1 | 2892.08 |
+
+The combined study used 15 checked drafts, two embedding-assisted results and one rules result. Mean intake was 3886.1 ms compared with 30.44 ms for embeddings only. Both study configurations produced 12 expected citations with 12 verbatim matches. The eight-case combined evaluation returned six cited model answers and abstained twice. Timings reflect this local run. These scripts evaluate the underlying knowledge pipeline. Published CMS lookup is checked separately in test_community.py.
+
 See [the 36-prompt multilingual comparison](docs/STUDY.md) for original and post-fix measurements. The tables below are historical development runs. Current retrieval can recover a single exact topic match on a hybrid miss and filters out-of-scope questions before retrieval.
 
 Run `python -X utf8 verify_models.py` with both local services online to verify the actual Qwen runtime, distinct 384-dimensional MiniLM vectors and changing citations against randomly generated test evidence. This check uses a temporary directory and leaves the application knowledge untouched.

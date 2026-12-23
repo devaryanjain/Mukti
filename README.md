@@ -1,4 +1,10 @@
 # Mukti
+
+## Phase 3 local demonstration
+
+After provisioning the environments and local models, run `Start-Mukti.bat`. Use `Stop-Mukti.bat` to end services owned by that launcher. See [the Phase 3 guide](docs/PHASE3.md) for setup, data handling and repeatable browser checks.
+
+Open [membership](http://127.0.0.1:8000/static/member.html), [published updates](http://127.0.0.1:8000/static/community.html) or [Operations](http://127.0.0.1:8000/admin). Sign in as an administrator and choose Community management for publishing, membership decisions, simulated contributions, proofs and manual workbook review. Use fictional information only. No dispatch, payment or spreadsheet synchronization occurs.
 AI-Driven Community Service and Coordination System
 
 Dev Aryan Jain · VIT Vellore · B.Tech Information Technology, 2023–2027

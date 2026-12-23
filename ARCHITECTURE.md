@@ -1,5 +1,11 @@
 # Architecture
 
+## Phase 3 additions
+
+community.py registers routes in the existing FastAPI app. The staff dependency provides a transaction and authenticated actor. Community management adds an explicit administrator check. Member cookies use a separate token table and server-side expiry. Payment proofs are linked through private media metadata. Draft images and proofs require different authorized routes. Public posts and their images use the public_posts view, which also enforces album visibility. A suspended member's old QR is invalidated. Imports revalidate the complete file inside the commit transaction.
+
+Published title matching at /api/chat is separate from the reproducible file-based model benchmark. Only selected published kinds are eligible. Sheets integration has no configured client or runtime endpoint. See [operational boundaries](docs/PHASE3.md).
+
 ## Local boundaries
 Hostnames are restricted to localhost and 127.0.0.1. Application pages use a same-origin content security policy. The framework's interactive API documentation is exempt so its default assets can load. Browser writes must originate on the same origin. Login rechecks the password hash before issuing a session. Confirmation fields require boolean true. Non-blood cases and non-donor registrations discard structured blood groups. Free text can still contain sensitive information. Use fictional data only.
 

@@ -1,4 +1,10 @@
-# Progress · 21 December 2026
+# Progress · 23 December 2026
+
+## 23 December 2026 · Phase 3
+
+Local work on feature/mukti-redesign adds publishing, membership, demo finance, donor preferences, volunteer history, spreadsheet screening and Windows service control. [Phase 3 guide](docs/PHASE3.md) covers the workflow. All 30 pytest checks passed. Public, staff and community browser journeys passed at 320, 375, 768, 1366 and 1440 pixels. Browser lifecycle passed with both rules and real models. Screenshots and logs are local only. The launcher was exercised with disposable databases and browser auto-open suppressed. Starlette reports the existing HTTPX deprecation.
+
+No organisation data was fetched. New commits remain local because GitHub reported a public repository. The owner’s image move is intentionally untouched.
 
 ## Frontend redesign milestone (`feature/mukti-redesign`)
 

@@ -1,4 +1,14 @@
 # Backlog
+
+## Phase 3 · local demonstration
+
+- [x] Replace unpublished profile and press placeholders with reviewed bilingual publishing.
+- [x] Add member sessions, application decisions, QR cards, renewals, private proofs and simulated contributions.
+- [x] Test administrator-only spreadsheet review, import rollback, scoped donor preferences and participation history.
+- [x] Verify launcher ownership, repeat startup, browser layouts and local model services.
+- [ ] Confirm repository visibility and destination before remote publication.
+- [ ] Secure written approval for content, contact details, records access, fees, retention, media and field procedures.
+- [ ] Complete operational Hindi localization, independent testing and legacy donor withdrawal arrangements.
 - [x] P0 Public intake, persistence, private tracking, authentication, scoped operations and allocation
 - [x] P0 Integrate multilingual intake, retrieval, optional generation, evaluations and refusal behavior
 - [x] P0 Verify browser journey, document setup and back up to origin

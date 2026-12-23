@@ -1,5 +1,17 @@
 # Resume Mukti
 
+## 23 December 2026 · feature/mukti-redesign
+
+Read [Phase 3](docs/PHASE3.md) before older notes below. The latest confirmed remote feature head was 64aa295. The GitHub metadata check returned public visibility on 23 December. Keep commits local unless private visibility is confirmed or the owner explicitly authorizes public publication. No merge, deployment or live transactions.
+
+The original newspaper JPG and the copy under the untracked gallery directory have identical Git blob hashes. Leave that move to the owner. The original schema, helpers, image and patch are backed up in the ignored local/backup-20261223162450 directory. There is no longer a public newspaper placeholder referencing that path.
+
+Launch with the Windows scripts after updating requirements. Keep .env and local/ out of Git. Existing membership interest rows remain a separate historical workflow. Only fresh donor registrations receive private self-service codes. Membership QR verification uses a loopback URL. The card can be verified in the browser on the same machine.
+
+Final local verification passed 30 pytest tests and pip check. See EVALUATION.md for the measured AI runs and docs/PHASE3.md for the Windows and browser commands. The 375-pixel community run logged a Windows connection reset during browser navigation, but the assertions passed. Chrome screenshots are in local/phase3. The independent study and field sign-off are outstanding.
+
+Before field use obtain organisation-approved wording, dates, names, contacts, media rights, contribution rules, consent and retention policies. Further work includes independent evaluation, review of Hindi copy, full translation of operational tools, legacy donor migration, and validation of Docker and CI.
+
 ## Start here
 
 Use [the Windows reproduction guide](docs/REPRODUCE.md) for a clean clone, exact artifacts, environment setup and the verification sequence. [README](README.md) has the short restart commands. Run Git commands from the repository root. Keep existing .env and database files intact. Inspect only variable names when diagnosing configuration.
