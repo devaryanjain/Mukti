@@ -42,7 +42,7 @@ async function refresh() {
   if (data.user.role !== 'admin') {
     data.branches = [data.user.location];
     adminLinks = [];
-  } else {
+  } else if (!adminLinks.length) {
     try {
       const portalData = await api('admin/links');
       adminLinks = portalData.links || [];
@@ -165,11 +165,21 @@ function enrollment(x) {
     ${x.payments.map(y => `<p>Demo receipt #${y.id} · ₹${y.rupees} · ${y.created}</p>`).join('')}`;
 }
 function people() {
-  return data.registrations.map(x => `<section class="panel"><h2>#${x.id} · ${esc(x.name)} · ${title(x.kind)}</h2>
+  return '<label>Filter by group, branch, name or skill<input id="people-search" type="search"></label><p id="no-match" hidden>No matching registrations</p>' + (data.registrations.map(x => `<section class="panel"><h2>#${x.id} · ${esc(x.name)} · ${title(x.kind)}</h2>
     ${enrollment(x)}
+    ${x.last_donation?'<p>Last donation (self-reported) '+esc(x.last_donation)+'</p>':''}
+    ${x.skills?'<p>Skills and availability · '+esc(x.skills)+'</p>':''}
+    ${x.participation?.map(p=>'<p>Request #'+p.request_id+' · '+(p.released?'released':'assigned')+'</p>').join('')||''}
     <p>${esc(x.location)} · ${esc(x.phone)} ${esc(x.blood_group)}</p>
-    ${x.verified ? tag('verified') : `<form data-api="verify" data-id="${esc(x.id)}"><button>Verify registration</button></form>`}</section>`).join('') || empty;
+    ${x.verified ? tag('verified') : `<form data-api="verify" data-id="${esc(x.id)}"><button>Verify registration</button></form>`}</section>`).join('') || empty);
 }
+app.addEventListener('input', event=>{
+ if(event.target.id!=='people-search')return;
+ const q=event.target.value.toLowerCase().trim();
+ const cards=[...app.querySelectorAll('section.panel')];
+ cards.forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(q));
+ $('#no-match').hidden=cards.some(c=>!c.hidden);
+});
 function settings() {
   return `${renderAdminPortals()}
     <h2>Branches</h2><form class="panel" data-api="branch">${data.branches.map(tag).join(' ')}
@@ -266,8 +276,10 @@ app.addEventListener('submit', async event => {
   if (button.name) body[button.name] = button.value;
   button.disabled = true;
   try {
+    app.inert = true;
     await api(path, body);
     await refresh();
   } catch (e) { message.textContent = e.message; button.disabled = false; }
+  finally { app.inert = false; }
 });
 refresh().catch(e => { if (!$('#login')) { signIn(); message.textContent = e.message; } });

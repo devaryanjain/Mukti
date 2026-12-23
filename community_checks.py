@@ -101,7 +101,6 @@ try:
         )
         page.click("[data-action=preview] button")
 
-
         click("commit")
         expect(page.locator("#rows")).to_contain_text("demo.xlsx")
         page.click("[data-id=members]")

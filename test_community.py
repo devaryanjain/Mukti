@@ -99,3 +99,35 @@ def test_sheets(client):
         assert parse_table_bytes("demo." + ext, writer(["name"], [["=1"]]))[1] == [
             ["'=1"]
         ]
+
+
+def test_donor_withdrawal(client):
+    c = client
+    b = dict(
+        kind="donor",
+        name="Sample",
+        location="Lalitpur",
+        blood_group="O+",
+        phone="0000000001",
+        consent=True,
+        last_donation="2024-01-01",
+    )
+    token = c.post("/api/register", json=b).json()["control"]
+    other = c.post("/api/register", json=b).json()["control"]
+    login(c)
+    assert c.post("/api/verify", json={"id": 1}).is_success
+    assert (
+        c.post(
+            "/api/donor-choice", json=dict(token=other, choice="withdraw")
+        ).status_code
+        == 400
+    )
+    assert c.post(
+        "/api/donor-choice", json=dict(token=token, choice="pause")
+    ).is_success
+    assert not c.get("/api/dashboard").json()["registrations"][0]["available"]
+    assert c.post(
+        "/api/donor-choice", json=dict(token=token, choice="withdraw")
+    ).is_success
+    assert not c.get("/api/dashboard").json()["registrations"]
+    assert c.post("/api/donor", json=dict(id=1, available=True)).status_code == 400

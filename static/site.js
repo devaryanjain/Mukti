@@ -15,8 +15,8 @@
   const caret = '<svg class="nav-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
   const extAttrs = 'target="_blank" rel="noopener noreferrer"';
   const demo = t(
-    'Student capstone demo · Use fictional details only. No live dispatch or real payments.',
-    'छात्र कैप्सटोन डेमो · केवल काल्पनिक विवरण दर्ज करें। वास्तविक सेवा या भुगतान उपलब्ध नहीं है।'
+    'Local demo · Use fictional details only. No live dispatch or real payments.',
+    'स्थानीय डेमो · केवल काल्पनिक विवरण दर्ज करें। वास्तविक सेवा या भुगतान उपलब्ध नहीं है।'
   );
   const askLabel = t('Request help', 'सहायता लें');
   const chatLabel = t('Ask Mukti', 'मुक्ति से पूछें');
@@ -33,7 +33,7 @@
   $('#site-utility').className = 'site-utility';
   $('#site-utility').innerHTML = `
     <div class="utility-inner">
-      <div><span class="utility-dot" aria-hidden="true"></span>${t('Mukti Sanstha · Lalitpur, Uttar Pradesh · Student Prototype (Synthetic Data)', 'मुक्ति संस्था · ललितपुर, उत्तर प्रदेश · छात्र प्रोटोटाइप (काल्पनिक डेटा)')}</div>
+      <div><span class="utility-dot" aria-hidden="true"></span>${t('Mukti Sanstha · Lalitpur, Uttar Pradesh · Local demo · Fictional details only', 'मुक्ति संस्था · ललितपुर, उत्तर प्रदेश · स्थानीय डेमो · केवल काल्पनिक विवरण')}</div>
       <div class="utility-links">
         <a href="${C.facebookUrl}" ${extAttrs}>Facebook ↗</a>
         <a href="/services/rath">${t('Mukti Rath', 'मुक्ति रथ')}</a>
@@ -81,7 +81,7 @@
         <div class="nav-item">
           <a class="nav-link" href="#gallery">${t('Gallery & Media', 'गैलरी व मीडिया')}${caret}</a>
           <div class="dropdown">
-            <a href="#activities"><strong>${t('Activities & Campaigns', 'गतिविधियाँ और अभियान')}</strong><span>${t('Reported community work', 'सामुदायिक कार्य झलक')}</span></a>
+            <a href="/static/community.html"><strong>${t('Activities & Campaigns', 'गतिविधियाँ और अभियान')}</strong><span>${t('Reported community work', 'सामुदायिक कार्य झलक')}</span></a>
             <a href="#gallery"><strong>${t('Categorized Gallery', 'वर्गीकृत गैलरी')}</strong><span>${t('Representative visuals', 'प्रतीकात्मक दृश्य')}</span></a>
 
             <a href="#facebook"><strong>${t('Facebook Community', 'फेसबुक समुदाय')}</strong><span>${t('Official page link', 'आधिकारिक पेज लिंक')}</span></a>
@@ -115,7 +115,7 @@
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="hero-content">
         <div>
-<span class="eyebrow light">साथ • सेवा • सम्मान</span>
+<span class="eyebrow light">${t('Care • Service • Dignity','साथ • सेवा • सम्मान')}</span>
 <h1 class="hero-title">${t('For those who have no one,<br><span>we are family.</span>', 'जिनका इस दुनिया में कोई अपना नहीं,<br><span>उनके लिए हम अपने हैं।')}</h1>
           <p class="hero-lead">${t(
             'Coordinating free funeral transport, freezer preservation, blood assistance, plantation drives, and local volunteers across Mukti Sanstha communities—in Hindi, English, or Hinglish.',
@@ -127,8 +127,8 @@
             <a href="#services" class="btn btn-ghost-light">${t('Explore services', 'सेवाएँ देखें')}</a>
           </div>
           <div class="hero-note">
-            <span class="badge badge-glass">${t('Student Demo · Synthetic Only', 'छात्र डेमो · काल्पनिक डेटा')}</span>
-            <span>${t('Illustrative photograph', 'प्रतीकात्मक चित्र · आधिकारिक सत्यापन प्रतीक्षित')}</span>
+            <span class="badge badge-glass">${t('Demo · No dispatch or payments', 'डेमो · कोई वास्तविक सेवा या भुगतान नहीं')}</span>
+            <span>${t('Illustrative photograph', 'प्रतीकात्मक चित्र')}</span>
           </div>
         </div>
         <aside class="hero-card" aria-label="${t('Mukti overview', 'मुक्ति संक्षिप्त परिचय')}">
@@ -136,12 +136,12 @@
             <img src="${C.logo}" alt="${t('Mukti emblem', 'मुक्ति प्रतीक')}">
             <div>
               <h3>${t('Mukti Sanstha', 'मुक्ति संस्था')}</h3>
-              <small>${t('Humanitarian Coordination Prototype', 'मानवीय सेवा समन्वय प्रोटोटाइप')}</small>
+              <small>${t('How we can help', 'हम कैसे मदद कर सकते हैं')}</small>
             </div>
           </div>
           <ul class="hero-highlights">
             <li><span class="dot" aria-hidden="true"></span><span>${t('No account needed to submit a help request or track status privately.', 'अनुरोध दर्ज करने या निजी स्थिति देखने के लिए खाते की आवश्यकता नहीं।')}</span></li>
-            <li><span class="dot" aria-hidden="true"></span><span>${t('Multilingual intake & grounded local AI assistant citing curated service notes.', 'बहुभाषी इनटेक और प्रमाणित सेवा नोट्स पर आधारित स्थानीय AI सहायक।')}</span></li>
+            <li><span class="dot" aria-hidden="true"></span><span>${t('Ask about services in Hindi, English or Hinglish.', 'सेवाओं के बारे में हिंदी, अंग्रेज़ी या हिंग्लिश में पूछें।')}</span></li>
             <li><span class="dot" aria-hidden="true"></span><span>${t('Every dispatch and volunteer assignment is reviewed and approved by people.', 'प्रत्येक वाहन और स्वयंसेवक आवंटन की पुष्टि केवल व्यक्ति द्वारा की जाती है।')}</span></li>
           </ul>
         </aside>
@@ -268,33 +268,10 @@
           <article class="involve-card member">
             <span class="badge badge-lav">${t('Membership', 'सदस्यता')}</span>
             <h3>${t('Membership Registration', 'सदस्यता पंजीकरण')}</h3>
-            <p>${t('Record your interest in joining Mukti Sanstha community activities. Demo contribution records are tracked offline by administrators.', 'मुक्ति संस्था की गतिविधियों से जुड़ने की रुचि दर्ज करें। ऑनलाइन भुगतान बंद है।')}</p>
-            <div class="note">${t('Interest only · No online payments, fees, or bank transfers are collected.', 'केवल रुचि पंजीकरण · कोई ऑनलाइन भुगतान या शुल्क नहीं लिया जाता।')}</div>
+            <p>${t('Apply for membership, check your status or download your digital card.', 'सदस्यता के लिए आवेदन करें, स्थिति देखें या डिजिटल कार्ड डाउनलोड करें।')}</p>
+            <div class="note">${t('No payments are collected.', 'कोई वास्तविक भुगतान नहीं लिया जाता।')}</div>
             <div class="involve-actions"><a class="btn secondary" href="/static/member.html">${t('Apply or sign in','आवेदन या लॉग इन')}</a> <a href="#member" class="btn btn-accent">${t('Register interest', 'रुचि दर्ज करें')} →</a></div>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="activities">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${t('Activities & Campaigns', 'गतिविधियाँ और अभियान')}</span>
-            <h2>${t('Recent Programmes & Focus Areas', 'प्रमुख कार्यक्रम और पहल क्षेत्र')}</h2>
-          </div>
-          <p>${t('Representative campaign cards structured around Mukti Sanstha’s reported humanitarian areas, ready for verified field updates.', 'मुक्ति संस्था के बताए गए मानवीय सेवा क्षेत्रों पर आधारित अद्यतन योग्य अभियान कार्ड।')}</p>
-        </div>
-        <div class="activities-grid">
-          ${C.activities.map(a => `<article class="activity-card">
-            <img src="${a.image}" alt="${esc(hi ? a.titleHi : a.titleEn)}" loading="lazy">
-            <div class="activity-body">
-              <span class="badge badge-lav">${esc(hi ? a.statusHi : a.statusEn)}</span>
-              <h3>${esc(hi ? a.titleHi : a.titleEn)}</h3>
-              <p>${esc(hi ? a.descHi : a.descEn)}</p>
-              <a href="${a.href}" class="card-primary">${t('Learn more', 'और जानें')} →</a>
-            </div>
-          </article>`).join('')}
         </div>
       </div>
     </section>
@@ -328,7 +305,6 @@
             <span class="eyebrow">${t('Facebook Community', 'फेसबुक समुदाय')}</span>
             <h3 class="fb-title">${t('Connect with Mukti Sanstha on Facebook', 'फेसबुक पर मुक्ति संस्था से जुड़ें')}</h3>
             <p>${t('Visit the official Facebook page to view community announcements, public updates, and shared moments directly on facebook.com/mukti.sanstha.9.', 'सामुदायिक घोषणाओं, सार्वजनिक सूचनाओं और अद्यतनों के लिए आधिकारिक फेसबुक पेज facebook.com/mukti.sanstha.9 देखें।')}</p>
-            <small class="fb-privacy">${t('Privacy note: External Facebook embed scripts are intentionally kept off under our strict same-origin local security policy.', 'गोपनीयता सूचना: स्थानीय सुरक्षा नीति के अंतर्गत बाहरी फेसबुक एम्बेड स्क्रिप्ट बंद रखी गई हैं।')}</small>
           </div>
           <div class="fb-cta">
             <a class="btn btn-accent" href="${C.facebookUrl}" ${extAttrs}>${t('Visit Official Facebook', 'आधिकारिक फेसबुक खोलें')} ↗</a>
@@ -344,14 +320,12 @@
             <span class="eyebrow">${t('Contact & Branches', 'संपर्क और शाखाएँ')}</span>
             <h2>${t('Proposed Coordination Areas', 'प्रस्तावित समन्वय क्षेत्र')}</h2>
           </div>
-          <p>${t('Official branch addresses and phone numbers await verification with Mukti Sanstha. Use the demo request form or multilingual AI assistant to explore the workflow.', 'आधिकारिक शाखा पते और फ़ोन नंबर सत्यापन के अधीन हैं। कार्यप्रणाली देखने के लिए डेमो फ़ॉर्म या AI सहायक उपयोग करें।')}</p>
         </div>
         <div class="contact-grid">
           <div class="branch-list" id="branch-list">
             ${['Lalitpur', 'Mahroni', 'Talbehat'].map(b => `<div class="branch-card">
               <div>
                 <h3>${esc(translate(b))}</h3>
-                <p>${t('Official street address & helpline awaiting verification', 'आधिकारिक पता और हेल्पलाइन सत्यापन के अधीन')}</p>
               </div>
               <span class="badge badge-demo">${t('Demo Area', 'डेमो क्षेत्र')}</span>
             </div>`).join('')}
@@ -404,7 +378,7 @@
           <li><a href="#track">${trackLabel}</a></li>
           <li><a href="#volunteer">${t('Volunteer Registration', 'स्वयंसेवक पंजीकरण')}</a></li>
           <li><a href="#donor">${t('Blood Donor Registry', 'रक्तदाता पंजीकरण')}</a></li>
-          <li><a href="#member">${t('Membership', 'सदस्यता')}</a></li>
+          <li><a href="/static/member.html">${t('Membership', 'सदस्यता')}</a></li>
           <li><a href="${C.publicApps.rath}" ${extAttrs}>${t('Mukti Rath Form ↗', 'मुक्ति रथ फ़ॉर्म ↗')}</a></li>
           <li><a href="${C.publicApps.freezer}" ${extAttrs}>${t('Mukti Freezer Form ↗', 'फ्रीज़र फ़ॉर्म ↗')}</a></li>
         </ul>
@@ -415,7 +389,7 @@
           <li><a href="#about">${t('About & Mission', 'परिचय और उद्देश्य')}</a></li>
 
 
-          <li><a href="#activities">${t('Activities', 'गतिविधियाँ')}</a></li>
+          <li><a href="/static/community.html">${t('Activities', 'गतिविधियाँ')}</a></li>
           <li><a href="#gallery">${t('Categorized Gallery', 'वर्गीकृत गैलरी')}</a></li>
 
           <li><a href="#contact">${t('Contact', 'संपर्क')}</a></li>
@@ -425,7 +399,7 @@
     <div class="footer-bottom">
       <div class="footer-bottom-inner">
         <span>Mukti · Dev Aryan Jain · VIT Vellore (B.Tech IT 2023–2027)</span>
-        <span>${t('Local synthetic demo · Same-origin architecture', 'स्थानीय काल्पनिक डेमो · सुरक्षित संरचना')}</span>
+        <span>${t('Demo only · No real dispatch or payments', 'केवल डेमो · कोई वास्तविक सेवा या भुगतान नहीं')}</span>
       </div>
     </div>`;
 
@@ -569,13 +543,15 @@
     );
     const checks = [...new Set([...(d.missing || []), ...(d.review || [])])];
     f.querySelector('output').textContent = [
-      d.mode,
+      d.mode==='Demo rules'?t('Review the suggested details','सुझाए गए विवरण जाँचें'):d.mode,
       d.summary,
       t('Suggested priority: ', 'सुझाई गई प्राथमिकता: ') + translate(d.urgency),
       checks.length ? t('Check: ', 'जाँचें: ') + checks.map(translate).join(', ') : '',
     ].filter(Boolean).join('\n');
     for (const key of ['phone', 'location', 'service']) f.elements[key].value = d[key] || '';
     if (k) f.elements.service.value = k;
+    const bloodMatch = text.match(/(?:^|\s)(AB|A|B|O)\s*(\+|-|positive|negative|पॉजिटिव|नेगेटिव)(?=\s|$|[.,])/i);
+    if(bloodMatch) f.elements.blood_group.value=bloodMatch[1].toUpperCase()+(/^(\+|positive|पॉजिटिव)$/i.test(bloodMatch[2])?'+':'-');
     function toggleBlood() {
       const bf = f.elements.blood_group;
       bf.disabled = bf.parentElement.hidden = f.elements.service.value !== 'blood';
@@ -610,6 +586,8 @@
       );
     } else if (k === 'request' || (k.startsWith('request/') && Object.hasOwn(C.services, k.slice(8))) || k === 'chat') {
       const bot = k === 'chat';
+      let topic = '';
+      const turns = [];
       const chips = bot
         ? `<div class="chip-row">${(hi ? ['मुक्ति रथ', 'फ्रीज़र सेवा', 'रक्त सहायता', 'वृक्षारोपण'] : ['Mukti Rath', 'Freezer support', 'Blood assistance', 'Tree planting']).map(q => `<button type="button" class="chip" data-prompt="${esc(q)}">${esc(q)}</button>`).join('')}</div>`
         : '';
@@ -618,8 +596,31 @@
         `<label>${bot ? t('Ask about services without personal details', 'निजी जानकारी के बिना सेवाओं के बारे में पूछें') : t('Describe the need and location', 'ज़रूरत और स्थान बताएँ')}<textarea name="text" rows="4" required minlength="3" maxlength="500" placeholder="Lalitpur mein Mukti Rath chahiye"></textarea></label>`,
         bot ? send : t('Review details', 'विवरण जाँचें'),
         async (data, out, f) => {
-          const d = await api(bot ? 'chat' : 'intake', data);
-          if (bot) out.textContent = [d.mode, d.answer, ...(d.sources || [])].join('\n');
+          const follow = bot && topic && /^(and |what about|how (much|long)|where|when|aur |kitn|kab|kahan|और|कितन|कहाँ|कब)/i.test(data.text.trim());
+          const d = await api(bot ? 'chat' : 'intake', follow ? {text:(topic+' — '+data.text).slice(0,500)} : data);
+          if (bot) {
+            if (!follow && d.sources.length) topic = data.text;
+            turns.push([data.text,d]);
+            out.replaceChildren();
+            for(const [question,reply] of turns.slice(-4)){
+              const section=document.createElement('section');
+              const strong=document.createElement('strong');
+              strong.textContent=question;
+              section.append(strong,document.createElement('br'),reply.answer);
+              if(reply.sources.length){
+                const sources=document.createElement('details');
+                const summary=document.createElement('summary');
+                summary.textContent=t('Sources','स्रोत')+' · '+reply.sources.map(x=>x.replace(/ \([^)]+\)$/,'')).join(', ');
+                sources.append(summary,...reply.sources.map(x=>x+' '));
+                section.append(sources);
+              }
+              if(reply.mode.startsWith('LLM'))section.append(document.createElement('br'),reply.mode);
+              out.append(section);
+            }
+            f.elements.text.value='';
+            f.elements.text.placeholder=t('Ask another question','अगला प्रश्न पूछें');
+            out.lastElementChild.scrollIntoView({block:'nearest'});
+          }
           else if (f.isConnected && modal.open) review(data.text, d, k.slice(8));
         },
         chips
@@ -644,15 +645,24 @@
           ].join('\n');
         }
       );
+    } else if(k==='donor-choice'){
+      show(t('Donor preferences','रक्तदाता विकल्प'),field(t('Private code','निजी कोड'),'token')+
+        '<label>'+t('Choice','विकल्प')+'<select name="choice"><option value="pause">'+t('Pause','विराम')+'</option><option value="available">'+t('Available','उपलब्ध')+'</option><option value="withdraw">'+t('Withdraw consent','सहमति वापस लें')+'</option></select></label>',send,
+        async(data,out)=>{
+         if(data.choice==='withdraw'&&!confirm(t('Withdraw permanently?','सहमति स्थायी रूप से वापस लें?')))return;
+         await api('donor-choice',data);out.textContent=t('Preferences saved','विकल्प सहेजे गए');
+        });
     } else if (Object.hasOwn(kinds, k)) {
       show(
         kinds[k],
-        field(t('Name', 'नाम'), 'name') + details + (k === 'donor' ? blood(false) : '') + consent('consent'),
+        field(t('Name', 'नाम'), 'name') + details + (k === 'donor' ? blood(false)+'<label>'+t('Last donation (optional)','पिछला रक्तदान (वैकल्पिक)')+'<input type="date" name="last_donation"></label><a href="#donor-choice">'+t('Update availability or withdraw consent','उपलब्धता बदलें या सहमति वापस लें')+'</a>' : k==='volunteer'?'<label>'+t('Skills and availability (optional)','कौशल और उपलब्धता (वैकल्पिक)')+'<input name="skills" maxlength="160"></label>':'') + consent('consent'),
         send,
         async (data, out, form) => {
-          await api('register', { ...data, kind: k, consent: true });
+          if(!data.last_donation) delete data.last_donation;
+          const result=await api('register', { ...data, kind: k, consent: true });
           form.reset();
           out.textContent = t('Registration received for review.', 'पंजीकरण समीक्षा के लिए प्राप्त हुआ।');
+          if(result.control) out.textContent+=t(' Save your private availability code. For duplicate submissions keep the original code. ',' उपलब्धता का निजी कोड रखें। दोबारा फ़ॉर्म भरने पर मूल कोड ही रखें। ')+result.control;
         }
       );
     } else if (modal.open) {

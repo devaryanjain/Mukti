@@ -14,6 +14,13 @@ CREATE TABLE IF NOT EXISTS plots(id INTEGER PRIMARY KEY,location TEXT REFERENCES
 CREATE TABLE IF NOT EXISTS inspections(id INTEGER PRIMARY KEY,plot INTEGER REFERENCES plots,living INTEGER,note TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE INDEX IF NOT EXISTS events ON history(request_id);
 
+CREATE TABLE IF NOT EXISTS participant_details(
+ registration INTEGER PRIMARY KEY REFERENCES registrations,
+ skills TEXT NOT NULL DEFAULT '',
+ last_donation TEXT,
+ control_hash TEXT UNIQUE,
+ withdrawn TEXT
+);
 -- Phase 3 backward-compatible tables
 CREATE TABLE IF NOT EXISTS historical_stats(
   id INTEGER PRIMARY KEY,

@@ -122,7 +122,8 @@ async def guard(req: Request, call_next):
         if (
             not req.headers.get("content-length", "").isdigit()
             or len(req.headers["content-length"]) > 7
-            or int(req.headers["content-length"]) > (1500000 if req.url.path in ("/api/manage","/api/member") else 32768)
+            or int(req.headers["content-length"])
+            > (1500000 if req.url.path in ("/api/manage", "/api/member") else 32768)
         ):
             return JSONResponse({"detail": "Invalid body size"}, 413)
         bucket = hits[
@@ -245,7 +246,7 @@ def intake(body: Message):
 @app.post("/api/chat")
 def chat(body: Message):
     with connection() as db:
-        answer = community.published_answer(db,body.text)
+        answer = community.published_answer(db, body.text)
     return answer or ai.chat(body.text)
 
 
@@ -326,6 +327,8 @@ def track(b: Tracking):
 
 
 class Registration(BaseModel):
+    skills: str = Field(default="", max_length=160)
+    last_donation: date | None = None
     kind: Literal["volunteer", "donor", "member"]
     name: Name
     phone: Phone
@@ -341,7 +344,8 @@ def register(b: Registration):
             b.location in branches(db) and (b.kind != "donor" or b.blood_group),
             "Check branch and group",
         )
-        db.execute(
+        check(not b.last_donation or b.last_donation <= date.today())
+        cursor = db.execute(
             "INSERT OR IGNORE INTO registrations(kind,name,phone,location,blood_group) VALUES(?,?,?,?,?)",
             (
                 b.kind,
@@ -351,6 +355,48 @@ def register(b: Registration):
                 b.blood_group if b.kind == "donor" else "",
             ),
         )
+        token = secrets.token_urlsafe(24)
+        if cursor.rowcount:
+            db.execute(
+                "INSERT INTO participant_details(registration,skills,last_donation,control_hash) VALUES(?,?,?,?)",
+                (
+                    cursor.lastrowid,
+                    b.skills if b.kind == "volunteer" else "",
+                    b.last_donation.isoformat()
+                    if b.kind == "donor" and b.last_donation
+                    else None,
+                    digest(token) if b.kind == "donor" else None,
+                ),
+            )
+    return {"ok": True, "control": token if b.kind == "donor" else ""}
+
+
+class DonorChoice(BaseModel):
+    token: str = Field(min_length=32, max_length=32)
+    choice: Literal["pause", "available", "withdraw"]
+
+
+@app.post("/api/donor-choice")
+def donor_choice(b: DonorChoice):
+    with connection() as db:
+        db.execute("BEGIN IMMEDIATE")
+        r = db.execute(
+            "SELECT registration FROM participant_details WHERE control_hash=? AND withdrawn IS NULL",
+            (digest(b.token),),
+        ).fetchone()
+        check(r, "Invalid code")
+        if b.choice == "withdraw":
+            db.execute(
+                "UPDATE participant_details SET withdrawn=CURRENT_TIMESTAMP,last_donation=NULL,control_hash=NULL WHERE registration=?",
+                (r[0],),
+            )
+        db.execute(
+            "DELETE FROM donor_pauses WHERE id=?"
+            if b.choice == "available"
+            else "INSERT OR IGNORE INTO donor_pauses VALUES(?)",
+            (r[0],),
+        )
+        audit(db, {"username": "donor"}, "donor " + b.choice, r[0])
     return {"ok": True}
 
 
@@ -485,7 +531,14 @@ def dashboard(auth: Auth):
         )
     ]
     registrations = (
-        [] if volunteer else rows(db, "SELECT * FROM registrations" + where, args)
+        []
+        if volunteer
+        else rows(
+            db,
+            "SELECT registrations.*,skills,last_donation FROM registrations LEFT JOIN participant_details ON registration=registrations.id WHERE withdrawn IS NULL"
+            + ("" if admin else " AND location=?"),
+            args,
+        )
     )
     if volunteer:
         where, args = (
@@ -504,6 +557,12 @@ def dashboard(auth: Auth):
             r["available"] = not db.execute(
                 "SELECT 1 FROM donor_pauses WHERE id=?", (r["id"],)
             ).fetchone()
+        if r["kind"] == "volunteer":
+            r["participation"] = rows(
+                db,
+                "SELECT request_id,released FROM assignments a JOIN resources s ON s.id=a.resource_id WHERE s.name=? AND s.location=? AND s.kind='volunteer'",
+                (r["name"] + " #" + str(r["id"]), r["location"]),
+            )
         if r["kind"] == "member":
             r["payments"] = rows(
                 db,
@@ -689,7 +748,14 @@ def resource(b: Resource, auth: Auth):
 def verify(b: Record, auth: Auth):
     db, u = auth
     r = db.execute("SELECT * FROM registrations WHERE id=?", (b.id,)).fetchone()
-    check(r and not r["verified"])
+    check(
+        r
+        and not r["verified"]
+        and not db.execute(
+            "SELECT 1 FROM participant_details WHERE registration=? AND withdrawn IS NOT NULL",
+            (b.id,),
+        ).fetchone()
+    )
     allowed(u, r["location"])
     if r["kind"] == "volunteer":
         db.execute(
@@ -757,7 +823,7 @@ class Availability(Record):
 def donor(b: Availability, auth: Auth):
     db, u = auth
     r = db.execute(
-        "SELECT location FROM registrations WHERE kind='donor' AND verified AND id=?",
+        "SELECT location FROM registrations WHERE kind='donor' AND verified AND id=? AND NOT EXISTS(SELECT 1 FROM participant_details WHERE registration=registrations.id AND withdrawn IS NOT NULL)",
         (b.id,),
     ).fetchone()
     check(r)
@@ -840,8 +906,12 @@ def visit(b: Visit, auth: Auth):
     )
     audit(db, u, "maintenance", b.id)
     return {"ok": True}
+
+
 import community
+
 community.install(app, Auth, connection, password, digest, rows, audit)
+
 
 @app.get("/mukti-ready")
 def launcher_ready():
